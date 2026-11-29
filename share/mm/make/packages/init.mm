@@ -82,7 +82,7 @@ define packages.init
     # the directory where extensions are delivered
     ${eval $(2).staging.ext ?= $($(2).pycdir)$($(2).ext)}
 
-    # the directory where configuration files are delivevered
+    # the directory where configuration files are delivered
     ${eval $(2).staging.defaults ?= $(builder.dest.share)$($(2).config)/}
     # the list of files to deliver there
     ${eval $(2).staging.config ?= ${call package.staging.config,$(2),$($(2).config.sources)}}
