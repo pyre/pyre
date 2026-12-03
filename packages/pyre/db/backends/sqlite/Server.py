@@ -258,10 +258,25 @@ class Server(base.Server, family="pyre.db.servers.sqlite"):
 
     def _pyre_onDecimal(self, schema, value, **kwds):
         """
-        Turn {value}, the number sqlite keeps for a fixed point one, into one
+        Turn {value}, the number sqlite keeps for a fixed point one, into one at the scale of
+        its column, which sqlite does not keep: it holds 2.10 as 2.1, and 120.00 as 120
         """
         # through its text, so the conversion adds no digits of its own
-        return decimal.Decimal(str(value))
+        number = decimal.Decimal(str(value))
+        # a value that is not a number, or is infinite
+        if not number.is_finite():
+            # has no digits to bring to a scale
+            return number
+        # the place of the last digit the column keeps
+        place = decimal.Decimal(1).scaleb(-schema.scale)
+        # enough digits for the number at that place, however large it is, since sqlite holds a
+        # column to neither its precision nor its scale; a half rounds away from zero, as
+        # postgres rounds a value with more digits than its column keeps
+        context = decimal.Context(
+            prec=max(number.adjusted() + 1 + schema.scale, 1), rounding=decimal.ROUND_HALF_UP
+        )
+        # bring the number to the scale of its column
+        return number.quantize(place, context=context)
 
     def _pyre_onDate(self, schema, value, **kwds):
         """
