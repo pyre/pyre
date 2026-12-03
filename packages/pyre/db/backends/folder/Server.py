@@ -101,6 +101,8 @@ class Server(base.Server, family="pyre.db.servers.folder"):
         fine, and its rows are left alone; its rows are read whole and hold the values they were
         given, so {indexes} and {selfReferences} change nothing
         """
+        # only a table with an id lands on the database
+        table.pyre_landing(action="made")
         # the file of the table
         file = self._file(table=table)
         # a table that is there already
@@ -123,6 +125,8 @@ class Server(base.Server, family="pyre.db.servers.folder"):
         """
         Remove the file of the rows of {table}; with {missingOk}, finding it gone already is fine
         """
+        # only a table with an id is on the database
+        table.pyre_landing(action="dropped")
         # a removal inside a transaction block
         if self._snapshots:
             # could not be undone, since the snapshot of the block keeps only the sizes of the files
@@ -245,6 +249,8 @@ class Server(base.Server, family="pyre.db.servers.folder"):
         ):
             # is more than a folder can read
             raise exceptions.NotSupportedError(diagnostic="a folder reads whole tables only")
+        # only a table with an id has rows to read
+        query.pyre_landing(action="read")
         # the file of the table
         file = self._file(table=query)
         # must be there

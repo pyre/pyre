@@ -150,6 +150,8 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         """
         # if the query is a table specification
         if isinstance(query, self.schemer):
+            # it must have an id, the only kind whose rows may be read
+            query.pyre_landing(action="read")
             # start
             yield "SELECT"
             # prepare to render the columns
@@ -197,6 +199,10 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # past the complaint there is nothing to select from, so the selection is refused
             raise exceptions.InterfaceError(diagnostic=complaint)
 
+        # the tables of the query must have ids, the only kind whose rows may be read
+        for table in query.pyre_tables.values():
+            # so check each one
+            table.pyre_landing(action="read")
         # start, asking for distinct rows when the query wants them
         yield "SELECT DISTINCT" if query.distinct else "SELECT"
         # prepare to render the field projection
@@ -893,6 +899,8 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         The {table} specification is expected to be a {Table} subclass, with the necessary
         column information provided by the decorated field descriptors
         """
+        # only a table with an id lands on the database
+        table.pyre_landing(action="made")
         # every statement starts at the margin
         self.margin()
         # if the table has no fields
@@ -1053,6 +1061,8 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         Build the statement to drop the given {table}; with {missingOk}, finding it gone already is
         fine
         """
+        # only a table with an id is on the database
+        table.pyre_landing(action="dropped")
         # say whether the table may be gone already
         clause = self._ifPresent(missingOk=missingOk, subject=f"the table {table.pyre_name}")
         # every statement starts at the margin
@@ -1162,6 +1172,10 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         one whole, as a tuple of its lines; with {parameters}, the values of each statement are
         kept there by the time the statement is handed over, and placeholders take their place
         """
+        # the tables of the records, each once
+        for table in dict.fromkeys(record.pyre_layout for record in records):
+            # must be tables with an id, the only ones a row may be written to
+            table.pyre_landing(action="written to")
         # the clause that returns the rows, built before anything is rendered
         clause = None if returning is None else self._returning(returning=returning)
         # a request about the rows that are there already
@@ -1317,6 +1331,8 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         for record in records:
             # get the table of the record
             table = record.pyre_layout
+            # which must have an id, the only kind a row may be written to
+            table.pyre_landing(action="written to")
             # the columns it gives values for, with their values
             columns = tuple(self._givenColumns(table=table, record=record))
             # which may bring values for the columns the server assigns only when they are kept;
@@ -1364,6 +1380,8 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
 
         If condition is {None}, this routine will remove all records from the given {table}
         """
+        # only a table with an id has rows to delete
+        table.pyre_landing(action="deleted from")
         # the clause that returns the rows, built before anything is rendered
         clause = None if returning is None else self._returning(returning=returning)
         # every statement starts at the margin
@@ -1407,6 +1425,8 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         self.margin()
         # get the table
         table = template.pyre_layout
+        # which must have an id, the only kind whose rows may be updated
+        table.pyre_landing(action="updated")
         # the assignments, one for each field that {template} sets
         assignments = []
         # go through the fields
