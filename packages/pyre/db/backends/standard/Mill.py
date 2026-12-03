@@ -17,11 +17,17 @@ from pyre.weaver.SQL import SQL
 # the types of values
 from pyre import schemata
 
+# and the nodes of the algebra of the fields, whose literals may stand for NULL
+from pyre import descriptors
+
 # the local exceptions
 from ... import exceptions
 
 # the slots for the values of prepared statements
 from ...schema.Parameter import Parameter
+
+# the keywords that stand for values
+from ...schema import literals
 
 # the words the language reserves
 from . import keywords
@@ -1429,6 +1435,13 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         # chain up
         super().__init__(nodeType=field, **kwds)
 
+        # a comparison for equality may be a mistaken test for {NULL}
+        self._renderers[operator.eq] = self._equalityRenderer
+        # and so may one for its absence
+        self._renderers[operator.ne] = self._equalityRenderer
+        # and a keyword of SQL is no value an expression can use
+        self._renderers[literals.Literal] = self._keywordRenderer
+
         # build the visitor of the type declarators of my columns
         self._columns = self.columns(mill=self)
         # and the one of the literals of their values, which quotes text as i do
@@ -1466,6 +1479,65 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         field = self.expression(root=node.fieldref, context=context, **kwds)
         # and mark it with its order
         return f"{field} {node.collation}"
+
+    def _equalityRenderer(self, node, **kwds):
+        """
+        Render {node}, the comparison of two expressions for equality, or its absence; a
+        comparison with {NULL}, written as {None} or as {pyre.db.null}, holds for no row, so it is
+        a mistake, which the tests {isNull} and {isNotNull} correct
+        """
+        # a comparison with {NULL}
+        if any(self._absent(operand=operand) for operand in node.operands):
+            # stands for the test that says what was meant
+            test = "isNull" if node.evaluator is operator.eq else "isNotNull"
+            # get the journal
+            import journal
+
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain
+            channel.log(
+                f"a comparison with NULL, whether written as 'None' or as 'pyre.db.null', holds "
+                f"for no row; use 'pyre.db.{test}' instead"
+            )
+            # render each operand, {NULL} as the keyword
+            left, right = (
+                "NULL" if self._absent(operand=operand) else self._render(node=operand, **kwds)
+                for operand in node.operands
+            )
+            # and the comparison as it was written, which holds for no row, as SQL has it
+            return f"({left}) {self._symbols[node.evaluator]} ({right})"
+        # any other comparison is rendered as every operator of two operands is
+        return self._binaryOperatorRenderer(node, **kwds)
+
+    def _keywordRenderer(self, node, **kwds):
+        """
+        Render {node}, a keyword of SQL that an expression uses as a value, which it is not
+        """
+        # get the journal
+        import journal
+
+        # make a channel
+        channel = journal.firewall("pyre.db")
+        # and complain
+        channel.log(
+            f"'pyre.db.{str(node).lower()}' is a keyword of statements, not a value an expression "
+            f"can use"
+        )
+        # past the complaint, the keyword is written as it is, and the server judges it
+        return node.value
+
+    def _absent(self, operand):
+        """
+        Decide whether {operand}, an operand of an expression, stands for {NULL}: the keyword, or a
+        literal that holds {None}
+        """
+        # the keyword
+        if operand is literals.null:
+            # does
+            return True
+        # and so does a literal that holds {None}
+        return isinstance(operand, descriptors.stem.literal) and operand._value is None
 
     def _pyre_onIsNull(self, node, **kwds):
         """
@@ -1702,6 +1774,20 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         Render {node}, a literal in an expression, whose value belongs to no column; with
         {parameters}, the value is kept there, and its placeholder takes its place
         """
+        # {None}
+        if node._value is None:
+            # is no value an expression can use
+            import journal
+
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain
+            channel.log(
+                "'None' is not a value an expression can use; a test for NULL is "
+                "'pyre.db.isNull' or 'pyre.db.isNotNull'"
+            )
+            # past the complaint, it is written as the keyword, and the server judges it
+            return "NULL"
         # the value travels beside the statement when there is a place for it
         writer = self._literals if parameters is None else parameters
         # a slot of a prepared statement
