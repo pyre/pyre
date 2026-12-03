@@ -186,6 +186,44 @@ class Server(base.Server, family="pyre.db.servers.sqlite"):
         # all done
         return self
 
+    def reproduce(self, *, source, tables):
+        """
+        Make {tables} in my database, with the rows, the keys and the indexes they have in the
+        database of {source}, as every server does; sqlite declares the references of a table to
+        itself with the table, since it cannot add them later, so they are checked once the
+        transaction commits, and a row may still refer to one that comes after it
+        """
+        # in a block of its own
+        with self:
+            # check the references when the transaction commits, rather than row by row
+            self._send(statement="PRAGMA defer_foreign_keys = ON")
+            # and reproduce the tables as every server does
+            super().reproduce(source=source, tables=tables)
+        # all done
+        return self
+
+    # transactions
+    def _commit(self):
+        """
+        Make the work of the transaction of a transaction block permanent; a commit that sqlite
+        refuses, such as one whose rows refer to rows that are not there, leaves the transaction
+        open, so it is rolled back, and none of its work is kept
+        """
+        # carefully
+        try:
+            # commit, as every server does
+            super()._commit()
+        # a commit that sqlite refuses
+        except exceptions.DatabaseError:
+            # leaves the transaction open, unless sqlite abandoned it on its own
+            if self.connection.in_transaction:
+                # so undo its work
+                self.execute(*self.sql.rollback())
+            # and report the refusal
+            raise
+        # all done
+        return
+
     # prepared statements
     def _runPrepared(self, prepared, values, arguments):
         """
