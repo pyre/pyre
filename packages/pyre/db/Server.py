@@ -571,10 +571,15 @@ class Server(pyre.component, implements=DataStore):
             targets = ", ".join(repr(target.pyre_name) for target in tables)
             # and the table of the fields
             owner = repr(table.pyre_name) if table else "several tables"
-            # say what is wrong
-            raise journal.firewall("pyre.db").log(
-                f"the rows of {targets} cannot return the fields of {owner}"
-            )
+            # what is wrong
+            complaint = f"the rows of {targets} cannot return the fields of {owner}"
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain
+            channel.log(complaint)
+            # past the complaint there are no rows to hand back, so the request is refused before
+            # any statement is built
+            raise self.exceptions.InterfaceError(diagnostic=complaint)
         # hand over the selection
         return selection
 

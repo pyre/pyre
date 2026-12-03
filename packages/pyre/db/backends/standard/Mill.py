@@ -188,8 +188,14 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # which is a mistake in the code that asked
             import journal
 
-            # so complain
-            raise journal.firewall("pyre.db").log(f"{query!r} is neither a table nor a query")
+            # what is wrong
+            complaint = f"{query!r} is neither a table nor a query"
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain
+            channel.log(complaint)
+            # past the complaint there is nothing to select from, so the selection is refused
+            raise exceptions.InterfaceError(diagnostic=complaint)
 
         # start, asking for distinct rows when the query wants them
         yield "SELECT DISTINCT" if query.distinct else "SELECT"
@@ -399,8 +405,11 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # cannot tell which rows are there already, which is a mistake in the code that asked
             import journal
 
-            # so complain
-            raise journal.firewall("pyre.db").log(
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain; past the complaint, the statement names no key, and the server
+            # refuses it
+            channel.log(
                 f"there is no key of table {table.pyre_name!r} that finds the rows that are there"
             )
         # hand them over
@@ -468,10 +477,11 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # or the rows cannot be matched, which is a mistake in the code that asked
             import journal
 
-            # so complain
-            raise journal.firewall("pyre.db").log(
-                f"the rows merged into table {table.pyre_name!r} give no value for its key"
-            )
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain; past the complaint, the statement matches the rows on columns they do
+            # not give, and the server refuses it
+            channel.log(f"the rows merged into table {table.pyre_name!r} give no value for its key")
         # every statement starts at the margin
         self.margin()
         # the target
@@ -561,8 +571,11 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # is a mistake in the code that made it
             import journal
 
-            # so complain
-            raise journal.firewall("pyre.db").log(
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain; past the complaint, the request does not keep the values, so they
+            # are refused as they are without one
+            channel.log(
                 f"the values of the columns the server assigns may be kept, not {generated!r}"
             )
         # all done
@@ -626,8 +639,11 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # cannot stand for a list of values, which is a mistake in the code that asked
             import journal
 
-            # so complain
-            raise journal.firewall("pyre.db").log(
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain; past the complaint, its selection is rendered as it is, and the
+            # server refuses it
+            channel.log(
                 f"query {query.pyre_name!r} selects {len(query.pyre_fields)} columns,"
                 " so it cannot stand for a list of values"
             )
@@ -659,11 +675,18 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
                 # it is a mistake in the declaration of the query
                 import journal
 
-                # so complain
-                raise journal.firewall("pyre.db").log(
+                # what is wrong
+                complaint = (
                     f"query {query.pyre_name!r} joins the table {join.table.pyre_name!r},"
                     " which is not among its tables"
                 )
+                # make a channel
+                channel = journal.firewall("pyre.db")
+                # and complain
+                channel.log(complaint)
+                # past the complaint, the query has no name for the table it joins, so its
+                # selection is refused
+                raise exceptions.InterfaceError(diagnostic=complaint)
         # hand them over
         return joins
 
@@ -877,10 +900,15 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # it's a bug
             import journal
 
-            # so complain
-            raise journal.firewall("pyre.db").log(
-                f"table {table.pyre_name!r} has no field information"
-            )
+            # what is wrong
+            complaint = f"table {table.pyre_name!r} has no field information"
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain
+            channel.log(complaint)
+            # past the complaint, a table without columns is not made, since some servers would
+            # make one
+            raise exceptions.InterfaceError(diagnostic=complaint)
 
         # build the type declarator of each column before rendering anything, so that a column the
         # language has no type for leaves no part of the statement behind
@@ -1141,10 +1169,13 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # that is neither of the two is a mistake in the code that made it
             import journal
 
-            # so complain
-            raise journal.firewall("pyre.db").log(
-                f"existing rows may be kept or replaced, not {existing!r}"
-            )
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain
+            channel.log(f"existing rows may be kept or replaced, not {existing!r}")
+            # past the complaint, the records are inserted as if nothing was said about the rows
+            # that are there already, so a record whose key is there is refused
+            existing = None
         # make sure the request about the values of the columns the server assigns is one the
         # language knows
         self._generatedRequest(generated=generated)
@@ -1709,10 +1740,14 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         # a name the table does not declare is a mistake in the code that asked for it
         import journal
 
-        # so complain
-        raise journal.firewall("pyre.db").log(
-            f"table {table.pyre_name!r} declares no index {name!r}"
-        )
+        # what is wrong
+        complaint = f"table {table.pyre_name!r} declares no index {name!r}"
+        # make a channel
+        channel = journal.firewall("pyre.db")
+        # and complain
+        channel.log(complaint)
+        # past the complaint, there is no index to make or drop, so the statement is refused
+        raise exceptions.InterfaceError(diagnostic=complaint)
 
     def _createIndex(self, table, index, existOk):
         """
