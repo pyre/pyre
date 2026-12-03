@@ -24,6 +24,7 @@ class Channel(pyre.component, family="pyre.journal.channel"):
     active.default = True
     active.doc = "control whether the channel produces output"
 
+    # and whether writing to it terminates the app
     fatal = pyre.properties.bool()
     fatal.default = False
     fatal.doc = "control whether writing to the channel terminates the app"
