@@ -28,6 +28,14 @@ class JSON:
         # otherwise, let the schema say what it is
         return schema._pyre_identify(authority=self, value=value)
 
+    # the operators, which are handled as the schemata they are
+    def _pyre_onOperator(self, node, **kwds):
+        """
+        Handle {node}, an operator, as the schema it is
+        """
+        # the operator knows
+        return node._pyre_identifyAsSchema(authority=self, **kwds)
+
     # the values taken as they are, which can be anything at all
     def _pyre_onSchema(self, schema, value, **kwds):
         """
