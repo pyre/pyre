@@ -110,11 +110,12 @@ define postgres.cluster =
         ${shell printf '%s' '$($(1).cluster.data)' | cksum | cut -d ' ' -f 1}}}
     # the command that manages the cluster
     ${eval $(1).cluster.manage := $(builder.dest.bin)pyre-postgres}
-    # and its settings: a superuser {pyre}, and a server that need not survive a crash
+    # and its settings: a superuser {pyre}, and a server that need not survive a crash, on a
+    # cluster that may be removed
     ${eval $(1).cluster.settings := \
         --cluster.programs=$(postgres.bin) \
         --cluster.data=$($(1).cluster.data) --cluster.socket=$($(1).cluster.socket) \
-        --cluster.user=pyre --cluster.locale=C --cluster.durable=no}
+        --cluster.user=pyre --cluster.locale=C --cluster.durable=no --cluster.disposable=yes}
 
     # the suite starts with a fresh cluster, and removes it after its last driver
     ${eval $(1).pre := $(1).cluster.start}
@@ -124,11 +125,13 @@ define postgres.cluster =
     ${eval $(1).env := env -u PGDATABASE -u PGPASSWORD -u PGSERVICE -u PGHOSTADDR \
         PGHOST=$($(1).cluster.socket) PGPORT=5432 PGUSER=pyre}
 
-# make and start the cluster, once whatever the suite needs is built, since the command that
-# manages it is part of pyre
+# replace whatever cluster an earlier run left behind with a fresh one, and start it, once
+# whatever the suite needs is built, since the command that manages it is part of pyre
 $(1).cluster.start: | $($(1).prerequisites)
 	@${call log.action,start,"the postgres cluster of $(1)"}
-	@$($(1).cluster.manage) restart $($(1).cluster.settings)
+	@$($(1).cluster.manage) remove $($(1).cluster.settings)
+	@$($(1).cluster.manage) init $($(1).cluster.settings)
+	@$($(1).cluster.manage) start $($(1).cluster.settings)
 
 # stop and remove it
 $(1).cluster.stop:
