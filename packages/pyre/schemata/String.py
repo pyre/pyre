@@ -20,7 +20,7 @@ class String(Schema):
 
     # constants
     typename = "str"  # the name of my type
-    complaint = "could not coerce {0.value!r} into a string"
+    complaint = "could not coerce {0.value!r} into a string"  # the error message
 
     # interface
     def coerce(self, value, **kwds):
@@ -34,6 +34,13 @@ class String(Schema):
         # python can convert pretty much everything else into text; any other failures are
         # caused by issues in the {value} class, so let them through
         return str(value)
+
+    def empty(self):
+        """
+        The value of a field whose text is empty, which is text like any other
+        """
+        # the empty text
+        return ""
 
     # visiting
     def _pyre_identify(self, authority, **kwds):
