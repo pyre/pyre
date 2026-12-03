@@ -71,6 +71,14 @@ class Schema:
         # my value knows
         return str(value)
 
+    def empty(self):
+        """
+        The value of a field whose text is empty, such as an empty cell of a table: the absence of
+        a value, for every type but text
+        """
+        # nothing there
+        return None
+
     # visiting
     def _pyre_identify(self, authority, **kwds):
         """
