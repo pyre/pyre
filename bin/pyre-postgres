@@ -75,6 +75,10 @@ class Postgres(pyre.application):
         if action == "init":
             # so it should be there now
             return 0 if cluster.initialized() else 1
+        # and deleted by {remove}
+        if action == "remove":
+            # so it should be gone now
+            return 1 if cluster.initialized() else 0
         # every other action leaves the server running or stopped
         return 0 if cluster.status() == self.actions[action] else 1
 
