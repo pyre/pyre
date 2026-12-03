@@ -14,6 +14,9 @@ from ... import records
 # the indexes over my fields
 from .Index import Index
 
+# the references to my fields
+from .FieldReference import FieldReference
+
 
 # declaration
 class Table(records.record, metaclass=Schemer):
@@ -80,13 +83,22 @@ class Table(records.record, metaclass=Schemer):
         return cls
 
     @classmethod
-    def pyre_foreignKey(cls, field, foreign, name=None):
+    def pyre_foreignKey(cls, field, foreign, name=None, onDelete=None, onUpdate=None):
         """
-        Mark {field} as a reference to {foreign}; the constraint goes by {name} when it is given
-        one
+        Mark {field} as a reference to {foreign}: each is a reference to a field, or a tuple of
+        them, of equal length, and the foreign ones are all of one table, whose primary key or
+        one of whose unique groups they are; the constraint goes by {name} when it is given one,
+        and {onDelete} and {onUpdate} are the actions taken when the rows it refers to go away or
+        change their keys
         """
-        # add an entry to the foreign key list, along with its name
-        cls._pyre_foreignKeys.append((field, foreign, name))
+        # my fields that refer to the other table, in order
+        fields = cls._pyre_fieldReferences(field)
+        # and the fields of the other table they refer to, in the same order
+        targets = cls._pyre_fieldReferences(foreign)
+        # make sure the reference is one a database can hold
+        cls._pyre_checkReference(fields=fields, targets=targets)
+        # add an entry to the foreign key list, along with its name and its actions
+        cls._pyre_foreignKeys.append((fields, targets, name, onDelete, onUpdate))
         # and return
         return cls
 
@@ -145,6 +157,33 @@ class Table(records.record, metaclass=Schemer):
         # class
         raise exceptions.InterfaceError(diagnostic=complaint)
 
+    @classmethod
+    def pyre_identifies(cls, fields):
+        """
+        Decide whether {fields}, a collection of my fields, tell my rows apart: they are my
+        primary key, one of my unique groups, a column whose values are unique, or the fields of
+        a unique index over all my rows
+        """
+        # the fields, in no particular order
+        fields = set(fields)
+        # my primary key
+        if fields == set(cls.pyre_key()):
+            # tells my rows apart
+            return True
+        # and so does each of my unique groups
+        if any(fields == set(group) for group, _ in cls._pyre_uniqueKeys):
+            # so they do
+            return True
+        # each column whose values are unique
+        if any(fields == {column} for column in cls.pyre_fields if column._unique):
+            # so they do
+            return True
+        # and each unique index over all my rows
+        return any(
+            index.unique and index.where is None and fields == set(index.fields)
+            for index in cls._pyre_indexes
+        )
+
     # what i depend on
     @classmethod
     def pyre_referencedTables(cls):
@@ -155,7 +194,7 @@ class Table(records.record, metaclass=Schemer):
         # the tables my columns refer to
         columns = (field._foreign.table for field in cls.pyre_fields if field._foreign)
         # and the ones my own declarations refer to
-        declared = (foreign.table for _, foreign, _ in cls._pyre_foreignKeys)
+        declared = (target.table for _, targets, *_ in cls._pyre_foreignKeys for target in targets)
         # the tables, in order, once each
         tables = {}
         # go through both
@@ -173,6 +212,72 @@ class Table(records.record, metaclass=Schemer):
     pyre_id = None  # the name i land on the database under; a mixin has none
 
     # implementation details
+    @classmethod
+    def _pyre_fieldReferences(cls, specification):
+        """
+        Make a tuple of the references to fields in {specification}, one reference or a sequence
+        of them
+        """
+        # a reference
+        if isinstance(specification, FieldReference):
+            # makes a tuple of one
+            return (specification,)
+        # and the others are tuples already
+        return tuple(specification)
+
+    @classmethod
+    def _pyre_checkReference(cls, fields, targets):
+        """
+        Report a reference of my {fields} to {targets} that a database cannot hold: one whose
+        sides differ in length, one to the fields of several tables, and one to fields that do
+        not tell the rows of their table apart; past the reports, the reference is kept as it was
+        declared, and the server refuses it
+        """
+        # get the journal
+        import journal
+
+        # the names of my fields
+        names = ", ".join(repr(field.field.name) for field in fields)
+        # and those of the fields they refer to
+        others = ", ".join(repr(target.field.name) for target in targets)
+        # the tables of the fields referred to
+        tables = {target.table: None for target in targets}
+        # sides of different lengths
+        if len(fields) != len(targets):
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain
+            channel.log(
+                f"table {cls.pyre_name!r} refers with {len(fields)} fields, {names}, to "
+                f"{len(targets)}, {others}"
+            )
+        # fields of several tables
+        if len(tables) > 1:
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain
+            channel.log(
+                f"table {cls.pyre_name!r} refers with {names} to the fields of the tables "
+                f"{', '.join(repr(table.pyre_name) for table in tables)}; a reference is to one "
+                f"table"
+            )
+        # fields of one table
+        if len(tables) == 1:
+            # get it
+            (table,) = tables
+            # fields that do not tell its rows apart
+            if not table.pyre_identifies(fields=(target.field for target in targets)):
+                # make a channel
+                channel = journal.firewall("pyre.db")
+                # and complain
+                channel.log(
+                    f"table {cls.pyre_name!r} refers with {names} to {others} of table "
+                    f"{table.pyre_name!r}, which are neither its primary key nor one of its "
+                    f"unique groups"
+                )
+        # all done
+        return
+
     @classmethod
     def _pyre_keysClash(cls):
         """
