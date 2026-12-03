@@ -1,0 +1,6 @@
+product,supplier,sku,cost,unit,quantum,threshold,effective
+1001,quill,QL-NB-01,2.10,each,25,100,2023-01-01
+1002,harbor,HI-TR-88,120.00,each,1,2,2022-06-01
+1003,tessera,TO-LC-3,6.40,kit,10,20,2023-03-01
+1004,wren,WL-CT-200,2.75,pack,50,200,2021-11-01
+1004,quill,QL-CT-10,3.05,pack,20,40,2022-02-15
