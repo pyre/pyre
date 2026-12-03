@@ -27,8 +27,10 @@ def test():
     cluster.data = "cluster_lifecycle"
     # its socket lives in a short directory of its own
     cluster.socket = tempfile.mkdtemp(prefix="pyre-")
-    # and it need not survive a crash
+    # it need not survive a crash
     cluster.durable = False
+    # and it may be removed
+    cluster.disposable = True
 
     # take the cluster through its life
     try:
