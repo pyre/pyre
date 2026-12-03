@@ -77,6 +77,11 @@ class Cluster(pyre.component, family="pyre.db.clusters.postgres", implements=pro
     durable.default = True
     durable.doc = "whether the server makes sure that what it writes reaches the disk"
 
+    # whether the cluster may be deleted
+    disposable = pyre.properties.bool()
+    disposable.default = False
+    disposable.doc = "whether the cluster may be removed, with everything in it"
+
     # where the server writes its log
     log = pyre.properties.path()
     log.default = None
@@ -228,11 +233,20 @@ class Cluster(pyre.component, family="pyre.db.clusters.postgres", implements=pro
     @pyre.export
     def remove(self):
         """
-        Stop the server of the cluster, and delete the cluster
+        Stop the server of the cluster, and delete the cluster, when it is disposable; a cluster
+        that is not is left as it is
         """
         # a cluster needs a place to live
         if not self.placed():
             # and there is none
+            return self
+        # a cluster that may not be deleted
+        if not self.disposable:
+            # make a channel
+            channel = journal.error("pyre.db.cluster")
+            # say what is wrong
+            channel.log(f"the cluster in '{self.data}' is not disposable, so it was not removed")
+            # and leave it as it is
             return self
         # stop the server
         self.stop()
@@ -262,14 +276,15 @@ class Cluster(pyre.component, family="pyre.db.clusters.postgres", implements=pro
     @pyre.export
     def restart(self):
         """
-        Replace whatever cluster is there with a fresh one, and start its server
+        Stop the server of the cluster, and start it again; the cluster itself is neither
+        removed nor made
         """
         # a cluster needs a place to live
         if not self.placed():
             # and there is none
             return self
-        # remove the cluster, make a new one, and start its server
-        return self.remove().init().start()
+        # stop the server, and start it again, which says so when there is no cluster to run on
+        return self.stop().start()
 
     # implementation details
     def placed(self):

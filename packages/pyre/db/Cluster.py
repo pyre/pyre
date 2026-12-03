@@ -43,13 +43,15 @@ class Cluster(pyre.protocol, family="pyre.db.clusters"):
     @pyre.provides
     def remove(self):
         """
-        Stop the server of the cluster, and delete the cluster
+        Stop the server of the cluster, and delete the cluster, when its settings allow it; a
+        cluster they do not allow to go is left as it is
         """
 
     @pyre.provides
     def restart(self):
         """
-        Replace whatever cluster is there with a fresh one, and start its server
+        Stop the server of the cluster, and start it again; the cluster itself is neither
+        removed nor made
         """
 
     # framework hooks
