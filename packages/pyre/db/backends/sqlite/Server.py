@@ -87,6 +87,9 @@ class Server(base.Server, family="pyre.db.servers.sqlite"):
         self.connection = sqlite3.connect(self.database, isolation_level=None)
         # and a cursor
         self.cursor = self.connection.cursor()
+        # have sqlite hold the rows to their references, as the other servers do; it does so only
+        # when each connection asks
+        self._send(statement="PRAGMA foreign_keys = ON")
         # and return
         return self
 
