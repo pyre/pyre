@@ -180,7 +180,8 @@ class Server(pyre.component, implements=DataStore):
         sequence of them, hand back the rows the inserts add, as records
 
         With {existing}, a record whose {key} matches a row that is there already leaves it
-        alone, when {existing} is "keep", or writes over it, when it is "replace"; the key is
+        alone, when {existing} is "keep", or writes over it, when it is "replace", except for the
+        columns whose values the server assigns, which keep the values the row has; the key is
         the primary key of the table, unless {key} names the fields of another
 
         A value for a column whose values the server assigns, and takes from no row, is refused,
