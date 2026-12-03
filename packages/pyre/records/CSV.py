@@ -85,10 +85,28 @@ class CSV:
         for row in reader:
             # assemble a value for each measure, from its column or its default, and yield them
             yield tuple(
-                measure.default if column is None else row[column] for measure, column in sources
+                self.cell(measure=measure, row=row, column=column) for measure, column in sources
             )
         # all done
         return
+
+    def cell(self, measure, row, column):
+        """
+        Read the value of {measure} from {column} of {row}: a measure without a column takes its
+        default, and an empty cell is the value its type gives empty text
+        """
+        # a measure the source has no column for
+        if column is None:
+            # takes its default
+            return measure.default
+        # get the text of the cell
+        text = row[column]
+        # an empty cell
+        if text == "":
+            # holds what its type makes of nothing
+            return measure.empty()
+        # the others hold their text
+        return text
 
     def write(self, sheet, uri=None, stream=None, **kwds):
         """
