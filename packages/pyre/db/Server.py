@@ -485,6 +485,29 @@ class Server(pyre.component, implements=DataStore):
         # the others are read as the schemata they are
         return node._pyre_identifyAsSchema(authority=self, value=value, **kwds)
 
+    def _pyre_onAggregate(self, node, value, **kwds):
+        """
+        Turn {value}, the summary {node} of the values of a field over the rows of a group, into
+        its type: a count is an integer, an average a floating point number, whatever the type of
+        the field, and the others are values of their field
+        """
+        # the type of the summary, when it is not that of its field
+        schema = self._aggregates.get(node.function)
+        # a summary whose type is that of its field
+        if schema is None:
+            # is read as the field is
+            return node.field._pyre_identify(authority=self, value=value, **kwds)
+        # the others are read as their own type
+        return schema._pyre_identify(authority=self, value=value, **kwds)
+
+    def _pyre_onFloat(self, schema, value, **kwds):
+        """
+        Turn {value}, a number the back end sent for a floating point one, into one, since some
+        back ends send fixed point numbers for the outcome of a computation, such as an average
+        """
+        # easy enough
+        return float(value)
+
     def _pyre_onCast(self, node, value, **kwds):
         """
         Turn {value} into the target type of the conversion {node}
@@ -1013,6 +1036,8 @@ class Server(pyre.component, implements=DataStore):
             operator.or_,
         }
     )
+    # the types of the summaries of the rows of a group whose type is not that of their field
+    _aggregates = {"count": pyre.schemata.int(), "average": pyre.schemata.float()}
     # the queries over the rows statements hand back, by table and fields; shared by every
     # server, since they depend only on the tables
     _returnedQueries = {}

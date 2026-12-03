@@ -41,6 +41,51 @@ def descending(fieldref):
 # primitive SQL expressions
 from .queries import isNull, isNotNull, cast, like, negation, isIn, join, leftJoin
 
+# summaries of the rows of a group
+from .queries import aggregate
+
+
+def count(field=None, distinct=False):
+    """
+    Build the count of the rows of a group, or of the values of {field} in them that are not
+    {NULL}; with {distinct}, each value is counted once
+    """
+    # build and return the aggregate
+    return aggregate(function="count", field=field, distinct=distinct)
+
+
+def sum(field):
+    """
+    Build the sum of the values of {field} over the rows of a group
+    """
+    # build and return the aggregate
+    return aggregate(function="sum", field=field)
+
+
+def min(field):
+    """
+    Build the smallest of the values of {field} over the rows of a group
+    """
+    # build and return the aggregate
+    return aggregate(function="min", field=field)
+
+
+def max(field):
+    """
+    Build the largest of the values of {field} over the rows of a group
+    """
+    # build and return the aggregate
+    return aggregate(function="max", field=field)
+
+
+def average(field):
+    """
+    Build the average of the values of {field} over the rows of a group
+    """
+    # build and return the aggregate
+    return aggregate(function="average", field=field)
+
+
 # the slots of prepared statements
 from .schema import parameter
 

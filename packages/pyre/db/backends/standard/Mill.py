@@ -79,6 +79,14 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
     generatedValues = ("keep",)
     # whether the language can add a reference to a table that exists already
     addsReferences = True
+    # the names the language gives the summaries of the rows of a group
+    aggregates = {
+        "count": "COUNT",
+        "sum": "SUM",
+        "min": "MIN",
+        "max": "MAX",
+        "average": "AVG",
+    }
     # and the type of the bounds of a selection, which are numbers of rows; the value of a slot
     # that stands for one takes it
     rowCount = schemata.int()
@@ -261,6 +269,7 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         clauses = (
             ("WHERE", query.where, self._whereClause),
             ("GROUP BY", query.group, self._groupClause),
+            ("HAVING", query.having, self._havingClause),
             ("ORDER BY", query.order, self._orderClause),
         )
         # go through them
@@ -777,6 +786,16 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         """
         # render each of them
         return self._fieldList(query=query, spec=query.group, parameters=parameters)
+
+    def _havingClause(self, query, parameters=None):
+        """
+        Render the restriction of the groups of {query}, whose values go to {parameters}, when
+        it is given
+        """
+        # build the filtering expression
+        predicate = self.expression(root=query.having, context=query, parameters=parameters)
+        # and put it in parentheses
+        return f"({predicate})"
 
     def _orderClause(self, query, parameters=None):
         """
@@ -1640,6 +1659,21 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         target = self._columns.cast(schema=node.targetType)
         # and convert
         return f"CAST({field} AS {target})"
+
+    def _pyre_onAggregate(self, node, **kwds):
+        """
+        Render {node}, the summary of the values of a field over the rows of a group
+        """
+        # the function, as the language spells it
+        function = self.aggregates[node.function]
+        # a count without a field
+        if node.field is None:
+            # counts the rows
+            return f"{function}(*)"
+        # render the field
+        field = self.expression(root=node.field, **kwds)
+        # and summarize its values, each one once when asked
+        return f"{function}({'DISTINCT ' if node.distinct else ''}{field})"
 
     def _pyre_onNegation(self, node, **kwds):
         """
