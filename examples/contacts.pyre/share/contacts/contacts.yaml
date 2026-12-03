@@ -1,0 +1,13 @@
+# -*- yaml -*-
+# -*- coding: utf-8 -*-
+#
+# michael a.g. aïvázis <michael.aivazis@para-sim.com>
+# (c) 1998-2026 all rights reserved
+
+
+# a row that a load cannot read, or that the database refuses, is reported, and the load goes on
+contacts.journal.error.contacts.ingest:
+    fatal: no
+
+
+# end of file
