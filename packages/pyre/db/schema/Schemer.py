@@ -81,15 +81,20 @@ class Schemer(records.templater):
             # the fields that refer to other tables
             foreign = [
                 (
-                    (
-                        cls.pyre_reference(table=table, field=shadows[local.field])
-                        if local.field in shadows
-                        else local
+                    tuple(
+                        (
+                            cls.pyre_reference(table=table, field=shadows[field.field])
+                            if field.field in shadows
+                            else field
+                        )
+                        for field in fields
                     ),
-                    reference,
+                    targets,
                     name,
+                    onDelete,
+                    onUpdate,
                 )
-                for local, reference, name in foreign
+                for fields, targets, name, onDelete, onUpdate in foreign
             ]
             # and the fields of the indexes
             indexes = [

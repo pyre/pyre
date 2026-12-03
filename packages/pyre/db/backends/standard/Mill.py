@@ -1028,13 +1028,18 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
                 rule=f"UNIQUE ({','.join(self.identifier(field.name) for field in fields)})",
             )
         # each reference to a table, this one among them
-        for local, foreign, name in table._pyre_foreignKeys:
+        for fields, targets, name, onDelete, onUpdate in table._pyre_foreignKeys:
             # a reference to the table itself, when it is to be added later
-            if foreign.table is table and not selfReferences:
+            if any(target.table is table for target in targets) and not selfReferences:
                 # is left for then
                 continue
-            # the others name the field, the table, and the field of the other table
-            yield self._constraint(name=name, rule=self._foreignKey(local=local, foreign=foreign))
+            # the others name the fields, the table, the fields of the other table, and the actions
+            yield self._constraint(
+                name=name,
+                rule=self._foreignKey(
+                    fields=fields, targets=targets, onDelete=onDelete, onUpdate=onUpdate
+                ),
+            )
         # and each check
         for constraint, name in table._pyre_constraints:
             # renders its expression in the context of the table
@@ -1055,17 +1060,21 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # declared them already
             return
         # go through the references of the table
-        for local, foreign, name in table._pyre_foreignKeys:
+        for fields, targets, name, onDelete, onUpdate in table._pyre_foreignKeys:
             # the ones to other tables were declared with it
-            if foreign.table is not table:
+            if not any(target.table is table for target in targets):
                 # so move on
                 continue
+            # the rule of the reference
+            rule = self._foreignKey(
+                fields=fields, targets=targets, onDelete=onDelete, onUpdate=onUpdate
+            )
             # every statement starts at the margin
             self.margin()
             # add each of the others in a statement of its own
             yield self.place(
                 f"ALTER TABLE {self.identifier(table.pyre_name)} ADD "
-                + self._constraint(name=name, rule=self._foreignKey(local=local, foreign=foreign))
+                + self._constraint(name=name, rule=rule)
                 + ";"
             )
         # all done
@@ -1766,16 +1775,29 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         # the others are declared by name
         return f"CONSTRAINT {self.identifier(name)} {rule}"
 
-    def _foreignKey(self, local, foreign):
+    def _foreignKey(self, fields, targets, onDelete=None, onUpdate=None):
         """
-        Build the rule of the reference of the field {local} to the field {foreign} of a table
+        Build the rule of the reference of {fields} to {targets}, the fields of another table in
+        the same order, with the actions {onUpdate} and {onDelete} when they are given
         """
-        # name the field, the table, and the field of the table it refers to
-        return (
-            f"FOREIGN KEY ({self.identifier(local.field.name)}) "
-            f"REFERENCES {self.identifier(foreign.table.pyre_name)}"
-            f" ({self.identifier(foreign.field.name)})"
-        )
+        # the fields that refer
+        names = ", ".join(self.identifier(field.field.name) for field in fields)
+        # the table they refer to, which is that of the first of its fields
+        table = self.identifier(targets[0].table.pyre_name)
+        # and its fields
+        others = ", ".join(self.identifier(target.field.name) for target in targets)
+        # name them all
+        rule = f"FOREIGN KEY ({names}) REFERENCES {table} ({others})"
+        # an action for the change of a key
+        if onUpdate is not None:
+            # comes first
+            rule += f" ON UPDATE {onUpdate}"
+        # and one for a removal
+        if onDelete is not None:
+            # follows it
+            rule += f" ON DELETE {onDelete}"
+        # hand the rule over
+        return rule
 
     def _index(self, table, name):
         """
