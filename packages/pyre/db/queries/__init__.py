@@ -22,6 +22,9 @@ from .expressions import (
     IsIn as isIn,
 )
 
+# summaries of the rows of a group
+from .Aggregate import Aggregate as aggregate
+
 # joins
 from .Join import Join as join
 from .LeftJoin import LeftJoin as leftJoin

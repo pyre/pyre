@@ -22,6 +22,7 @@ class Query(records.record, hidden=True, metaclass=Selector):
     where = None  # retrieve only rows that satisfy this expression
     order = None  # control over the sorting order of the results
     group = None  # aggregate the results using the distinct values of this column
+    having = None  # retrieve only the groups that satisfy this expression
     distinct = False  # retrieve each distinct row once
     joins = None  # the tables joined to the others, and how
 
