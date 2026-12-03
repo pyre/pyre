@@ -399,12 +399,8 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         """
         # without a key
         if key is None:
-            # the fields of the primary key of the table
-            fields = list(table._pyre_primaryKeys) or [
-                field for field in table.pyre_fields if field._primary
-            ]
-            # are the key
-            names = [field.name for field in fields]
+            # the names of the fields of the primary key of the table are the key
+            names = [field.name for field in table.pyre_key()]
         # otherwise
         else:
             # take the fields of the key, in order
