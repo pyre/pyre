@@ -15,6 +15,14 @@ class Reference(Measure):
     Representation of foreign keys
     """
 
+    # interface
+    def coerce(self, value, **kwds):
+        """
+        Convert {value} into the type of my referent, whose values i hold
+        """
+        # my referent knows how, and leaves the special values and the slots alone
+        return self.referent.coerce(value=value, **kwds)
+
     # visiting
     def _pyre_identify(self, authority, **kwds):
         """
