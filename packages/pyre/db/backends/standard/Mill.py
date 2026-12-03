@@ -201,9 +201,11 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         for index, entry in enumerate(query.pyre_fields):
             # do we need a comma?
             comma = "," if index + 1 < fields else ""
-            # read the field as the dialect reads it
+            # read the field as the dialect reads it, in the context of the query, which names
+            # the tables its fields come from
             reading = self._read(
-                column=entry, text=self.expression(root=entry, parameters=parameters)
+                column=entry,
+                text=self.expression(root=entry, context=query, parameters=parameters),
             )
             # and render it
             yield self.place(f"{reading} AS {self.identifier(entry.name)}{comma}")
@@ -1459,6 +1461,24 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         if node.field is None:
             # refers to the whole table
             return self.identifier(node.table.pyre_name)
+        # a field of a table that a query in context does not name
+        if (
+            isinstance(context, self.selector)
+            and node.table
+            and node.table.pyre_name not in context.pyre_tables
+        ):
+            # is a mistake in the declaration of the query
+            import journal
+
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain; past the complaint, the field is named as any other, and the server
+            # refuses the statement, since it names no such table
+            channel.log(
+                f"query {context.pyre_name!r} uses the field {node.field.name!r} of the table "
+                f"{node.table.pyre_name!r}, which is not among its tables; a query names its "
+                f"tables as keywords: 'class {context.__name__}(pyre.db.query, alias=Table)'"
+            )
         # a field of no table in particular, or of the table in context or one of its bases
         if not node.table or (isinstance(context, type) and issubclass(context, node.table)):
             # is named by itself
