@@ -26,6 +26,30 @@ class Schemer(records.templater):
 
     # meta methods
     def __new__(cls, name, bases, attributes, id=None, **kwds):
+        # a table holds columns, and the fields derived from them belong to the queries that
+        # select them; so the derivations i declare
+        derivations = [
+            fieldName
+            for fieldName, field in cls.pyre_harvest(attributes, cls.pyre_field)
+            if cls.pyre_isDerivation(field)
+        ]
+        # are a mistake in my declaration, which names me as i will be known
+        title = name if id is None else id
+        # so go through them
+        for fieldName in derivations:
+            # get the journal
+            import journal
+
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain; past the complaint, i am made without the field
+            channel.log(
+                f"table {title!r} declares the derived field {fieldName!r}; a table holds columns, "
+                f"and fields derived from them belong to queries"
+            )
+            # so remove it before my fields are gathered
+            del attributes[fieldName]
+
         # chain up
         table = super().__new__(cls, name, bases, attributes, id=id, **kwds)
 
