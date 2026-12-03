@@ -7,13 +7,13 @@
 
 
 """
-Restarting a postgres cluster replaces the one left behind with a fresh one
+Restarting a postgres cluster stops its server and starts it again, on the same cluster
 """
 
 
 def test():
     """
-    Leave a running cluster behind, restart it, and check that its server runs on a new cluster
+    Start a cluster, restart it, and check that its server runs on the same cluster
     """
     # externals
     import tempfile
@@ -27,15 +27,17 @@ def test():
     cluster.data = "cluster_restart"
     # its socket lives in a short directory of its own
     cluster.socket = tempfile.mkdtemp(prefix="pyre-")
-    # and it need not survive a crash
+    # it need not survive a crash
     cluster.durable = False
+    # and it may be removed
+    cluster.disposable = True
 
-    # replace a cluster left behind
+    # restart a running cluster
     try:
-        # make a cluster and start its server, as an earlier run that never finished would have
+        # make a cluster and start its server
         cluster.init().start()
-        # mark it, so the one that replaces it can be told apart
-        marker = cluster.data / "leftover"
+        # mark it, so a cluster that replaced it could be told apart
+        marker = cluster.data / "kept"
         # by leaving a file in its data directory
         marker.touch()
 
@@ -43,8 +45,8 @@ def test():
         cluster.restart()
         # check that its server runs
         assert cluster.status()
-        # on a cluster other than the one left behind
-        assert not marker.exists()
+        # on the same cluster
+        assert marker.exists()
 
         # clean up
         cluster.remove()
