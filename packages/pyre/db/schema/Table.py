@@ -40,6 +40,8 @@ class Table(records.record, metaclass=Schemer):
             return cls
         # the others are added at the end
         cls._pyre_primaryKeys.append(field)
+        # and marked as fields of the key, which refuse {NULL}
+        field._keyed = True
         # and return
         return cls
 

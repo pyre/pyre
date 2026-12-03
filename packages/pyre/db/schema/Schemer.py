@@ -102,6 +102,11 @@ class Schemer(records.templater):
                 for index in indexes
             ]
 
+        # the fields of my primary key, the ones that replace those of my bases among them,
+        # refuse {NULL}
+        for field in primary:
+            # so mark them
+            field._keyed = True
         # save my primary keys
         table._pyre_primaryKeys = primary
         # save my unique fields
