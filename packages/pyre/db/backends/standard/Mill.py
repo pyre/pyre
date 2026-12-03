@@ -2067,14 +2067,14 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # comma?
             separator = "," if (comma and not foreign.delete) else ""
             # record it
-            yield self.place("ON UPDATE {}{}".format(foreign.update, separator))
+            yield self.place(f"ON UPDATE {foreign.update}{separator}")
 
         # if there is a registered delete action
         if foreign.delete:
             # comma?
             separator = "," if comma else ""
             # record it
-            yield self.place("ON DELETE {}{}".format(foreign.delete, separator))
+            yield self.place(f"ON DELETE {foreign.delete}{separator}")
 
         # push out
         self.outdent()
