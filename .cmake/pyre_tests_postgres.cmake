@@ -73,20 +73,34 @@ function(pyre_test_postgres_cluster suite)
     --cluster.user=pyre
     --cluster.locale=C
     --cluster.durable=no
+    --cluster.disposable=yes
     )
   # the fixture is named after the suite
   set(fixture pyre-postgres.${suite})
 
-  # make the cluster, replacing any that an earlier run left behind, and start its server
-  add_test(NAME ${fixture}.start
-    COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/bin/pyre-postgres restart ${settings}
+  # remove whatever cluster an earlier run left behind
+  add_test(NAME ${fixture}.clear
+    COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/bin/pyre-postgres remove ${settings}
     )
-  # with the installed pyre
-  set_property(TEST ${fixture}.start PROPERTY ENVIRONMENT
+  # make a fresh one
+  add_test(NAME ${fixture}.init
+    COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/bin/pyre-postgres init ${settings}
+    )
+  # and start its server
+  add_test(NAME ${fixture}.start
+    COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/bin/pyre-postgres start ${settings}
+    )
+  # each of them with the installed pyre
+  set_property(TEST ${fixture}.clear ${fixture}.init ${fixture}.start PROPERTY ENVIRONMENT
     PYTHONPATH=${PYRE_DEST_FULL_PACKAGES}
     )
+  # in that order
+  set_property(TEST ${fixture}.init PROPERTY DEPENDS ${fixture}.clear)
+  set_property(TEST ${fixture}.start PROPERTY DEPENDS ${fixture}.init)
   # before any test of the suite
-  set_property(TEST ${fixture}.start PROPERTY FIXTURES_SETUP ${fixture})
+  set_property(TEST ${fixture}.clear ${fixture}.init ${fixture}.start
+    PROPERTY FIXTURES_SETUP ${fixture}
+    )
 
   # remove the cluster
   add_test(NAME ${fixture}.stop
