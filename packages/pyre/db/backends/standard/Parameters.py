@@ -131,10 +131,17 @@ class Parameters(Visitor):
             # is a mistake in the code that declared it
             import journal
 
-            # so complain
-            raise journal.firewall("pyre.db").log(
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain
+            channel.log(
                 f"the slot {parameter.name!r} stands where no column gives it a type, so it must "
                 f"say what it holds"
+            )
+            # past the complaint, its value goes as it is given, and its placeholder has no type,
+            # so the server gives it the one the statement implies, or refuses it
+            return self._numbered(
+                index=self._keep(parameter=parameter, convert=lambda value: value)
             )
         # its value takes the type of the slot when it is given
         index = self._keep(
