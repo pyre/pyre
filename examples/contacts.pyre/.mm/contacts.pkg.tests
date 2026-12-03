@@ -1,0 +1,61 @@
+# -*- makefile -*-
+# -*- coding: utf-8 -*-
+#
+# michael a.g. aïvázis <michael.aivazis@para-sim.com>
+# (c) 1998-2026 all rights reserved
+
+
+# the test suite of the contact manager, in tests/contacts.pkg
+contacts.pkg.tests.stem := contacts.pkg
+# needs the package
+contacts.pkg.tests.prerequisites := contacts.pkg
+
+# the driver that makes a cluster of its own needs the server programs; the package database
+# names the directory where they live when it knows it, and otherwise it is wherever the PATH
+# finds them
+postgres.bin ?= ${patsubst %/,%,${dir ${shell command -v initdb 2> /dev/null}}}
+# are the programs that make and run a cluster there?
+contacts.postgres.found := \
+    ${if ${and ${wildcard $(postgres.bin)/initdb},${wildcard $(postgres.bin)/pg_ctl}},yes,}
+# the server refuses to run as root, so a build that runs as root has no use for them
+contacts.postgres.root := ${if ${filter 0,${shell id -u}},yes,}
+# so the driver runs when they are there and the build does not run as root
+contacts.postgres.programs := ${if $(contacts.postgres.root),,$(contacts.postgres.found)}
+# it is told where the programs are
+tests.contacts.pkg.postgres.cycle.argv := --cluster.programs=$(postgres.bin)
+# and it is skipped where they are not
+contacts.pkg.tests.drivers.exclude += ${if $(contacts.postgres.programs),,postgres/cycle.py}
+
+
+# clean up the files of statements the drivers keep for inspection
+tests.contacts.pkg.sqlite.statements.clean := statements.sql
+tests.contacts.pkg.postgres.statements.clean := statements.sql
+# the cluster of the live driver, the log of its server, the folder of its socket, which a
+# failed run leaves behind, and the sqlite file it copies from
+tests.contacts.pkg.postgres.cycle.clean := cycle cycle.log cycle.sql
+
+# the databases of the drivers that load contacts, the folders of the files they load, and the
+# logs of what they report
+tests.contacts.pkg.ingest.clean += \
+    sample_rows.sql sample_again.sql history_kept.sql keys_assigned.sql \
+    email_changed.sql email_changed \
+    name_corrected.sql name_corrected \
+    position_changed.sql position_changed \
+    effective_default.sql effective_default \
+    bad_value.sql bad_value bad_value.log \
+    refused_row.sql refused_row refused_row.log \
+    period_refused.sql period_refused period_refused.log \
+    unknown_file.sql unknown_file unknown_file.log
+# the databases of the drivers of the report
+tests.contacts.pkg.report.clean += \
+    people.sql companies.sql products.sql representative_lapsed.sql price_lapsed.sql
+# the databases of the drivers of the stores, and the log of what one reports
+tests.contacts.pkg.stores.clean += \
+    sqlite_init.sql sqlite_remove.sql sqlite_serverless.sql sqlite_serverless.log \
+    move_sqlite.sql move_sqlite.target.sql
+# and the databases of the drivers of the command line
+tests.contacts.pkg.cli.clean += load.sql report.sql load_nothing.sql \
+    load_bad_rows.sql load_bad_rows load_bad_rows_fatal.sql load_bad_rows_fatal
+
+
+# end of file
