@@ -8,6 +8,7 @@
 # my mix-ins
 from .Typed import Typed
 from .Public import Public
+from .Operation import Operation
 
 # superclass
 from .. import algebraic
@@ -38,8 +39,11 @@ class Decorator(algebraic.algebra):
     @classmethod
     def operatorDerivation(cls, record):
         """
-        Inject the local decorations to the operator inheritance hierarcrhy
+        Inject the local decorations to the operator inheritance hierarchy
         """
+        # the decoration that lets operators identify themselves as such, ahead of the schema
+        # that would identify them as schemata
+        yield Operation
         # my local decorations
         yield from cls.decorations
         # plus whatever my ancestors have to say
