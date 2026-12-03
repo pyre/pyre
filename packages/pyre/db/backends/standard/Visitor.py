@@ -33,6 +33,14 @@ class Visitor:
         # all done
         return
 
+    # the operators, which are handled as the schemata they are
+    def _pyre_onOperator(self, node, **kwds):
+        """
+        Handle {node}, an operator, as the schema it is
+        """
+        # the operator knows
+        return node._pyre_identifyAsSchema(authority=self, **kwds)
+
     # implementation details
     def _refusal(self, contents, table=None, column=None, usage=None, **kwds):
         """

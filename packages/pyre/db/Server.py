@@ -7,6 +7,7 @@
 
 # externals
 import contextlib
+import operator
 import types
 
 # packages
@@ -470,6 +471,19 @@ class Server(pyre.component, implements=DataStore):
         """
         # the field knows what it is
         return node.field._pyre_identify(authority=self, value=value, **kwds)
+
+    def _pyre_onOperator(self, node, value, **kwds):
+        """
+        Turn {value}, the outcome of the operation {node}, into its type: a comparison, and a
+        conjunction or a disjunction, decides a truth, and the outcome of any other operation is
+        taken as it is
+        """
+        # the outcome of an operation that decides a truth
+        if node.evaluator in self._predicates:
+            # is a truth
+            return self._truth(value=value, **kwds)
+        # the others are read as the schemata they are
+        return node._pyre_identifyAsSchema(authority=self, value=value, **kwds)
 
     def _pyre_onCast(self, node, value, **kwds):
         """
@@ -980,6 +994,20 @@ class Server(pyre.component, implements=DataStore):
         return False
 
     # private data
+    # the operations of the algebra of the fields whose outcome is a truth: the comparisons,
+    # and the conjunctions and disjunctions the language writes {AND} and {OR}
+    _predicates = frozenset(
+        {
+            operator.eq,
+            operator.ne,
+            operator.lt,
+            operator.le,
+            operator.gt,
+            operator.ge,
+            operator.and_,
+            operator.or_,
+        }
+    )
     # the queries over the rows statements hand back, by table and fields; shared by every
     # server, since they depend only on the tables
     _returnedQueries = {}

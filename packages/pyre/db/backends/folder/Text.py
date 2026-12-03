@@ -62,6 +62,14 @@ class Text:
         # and escape what would break the line
         return text.translate(self.escapes)
 
+    # the operators, which are handled as the schemata they are
+    def _pyre_onOperator(self, node, **kwds):
+        """
+        Handle {node}, an operator, as the schema it is
+        """
+        # the operator knows
+        return node._pyre_identifyAsSchema(authority=self, **kwds)
+
     # the columns whose values have no text
     def _pyre_onSchema(self, schema, **kwds):
         """
