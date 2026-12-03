@@ -7,13 +7,13 @@
 
 
 """
-Check that {None} in a restriction is written as the literal {NULL}
+Check that a restriction that compares a field with {None} fires a firewall that names {isNull}
 """
 
 
 def test():
     """
-    Render a query that compares a date field to {None}
+    Render a query that compares a date field to {None}, and check it is refused
     """
     # support
     import datetime
@@ -45,10 +45,24 @@ def test():
 
     # make a mill
     mill = pyre.db.backends.standard.mill(name="literals_where_null")
-    # generate the statement
-    statement = tuple(mill.select(Selected))
-    # the restriction is the last line
-    assert statement[-1] == '    ((reading."day") = (NULL));', statement[-1]
+    # and get the journal
+    import journal
+
+    # the refusal is expected, so its report goes nowhere
+    journal.firewall("pyre.db").device = journal.trash()
+
+    # attempt to
+    try:
+        # generate the statement
+        statement = tuple(mill.select(Selected))
+    # which must fail
+    except journal.FirewallError as error:
+        # with a report that says what to write instead
+        assert "pyre.db.isNull" in "\n".join(error.page), error.page
+    # if it doesn't
+    else:
+        # the statement was built anyway
+        assert False, statement
     # all done
     return
 
