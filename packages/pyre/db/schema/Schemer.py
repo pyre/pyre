@@ -102,6 +102,25 @@ class Schemer(records.templater):
                 for index in indexes
             ]
 
+        # the columns marked as my primary key
+        marked = [field for field in table.pyre_fields if field._primary]
+        # several of them
+        if len(marked) > 1:
+            # are a mistake in my declaration, since the mark makes each one the whole key
+            import journal
+
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain; past the complaint, the key is made of all of them, in order
+            channel.log(
+                f"table {table.pyre_name!r} marks the columns "
+                f"{', '.join(repr(field.name) for field in marked)} as its primary key; a key of "
+                f"several fields is declared with 'pyre_primaryKey', one field per call"
+            )
+        # marked columns, and a key my bases declared field by field
+        if marked and primary:
+            # are two keys, which is a mistake in my declaration
+            table._pyre_keysClash()
         # the fields of my primary key, the ones that replace those of my bases among them,
         # refuse {NULL}
         for field in primary:

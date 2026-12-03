@@ -38,6 +38,10 @@ class Table(records.record, metaclass=Schemer):
         if any(key is field for key in cls._pyre_primaryKeys):
             # stays where it is
             return cls
+        # a table whose columns are marked as its key
+        if any(column._primary for column in cls.pyre_fields):
+            # has a key already, so a second one is a mistake in its declaration
+            cls._pyre_keysClash()
         # the others are added at the end
         cls._pyre_primaryKeys.append(field)
         # and marked as fields of the key, which refuse {NULL}
@@ -95,6 +99,20 @@ class Table(records.record, metaclass=Schemer):
         cls._pyre_constraints.append((expression, name))
         # and return
         return cls
+
+    # my key
+    @classmethod
+    def pyre_key(cls):
+        """
+        Hand back the fields of my primary key, in order: those {pyre_primaryKey} named, when it
+        named any, and the ones marked {primary()} otherwise; a table without a key has none
+        """
+        # a key declared field by field
+        if cls._pyre_primaryKeys:
+            # is the key
+            return tuple(cls._pyre_primaryKeys)
+        # otherwise, the key is made of the marked columns
+        return tuple(field for field in cls.pyre_fields if field._primary)
 
     # landing on the database
     @classmethod
@@ -155,6 +173,25 @@ class Table(records.record, metaclass=Schemer):
     pyre_id = None  # the name i land on the database under; a mixin has none
 
     # implementation details
+    @classmethod
+    def _pyre_keysClash(cls):
+        """
+        Report a table that declares its primary key with {pyre_primaryKey} and marks columns as
+        {primary()} as well; past the report, the declared key is the key
+        """
+        # get the journal
+        import journal
+
+        # make a channel
+        channel = journal.firewall("pyre.db")
+        # and complain
+        channel.log(
+            f"table {cls.pyre_name!r} marks columns as its primary key and declares one with "
+            f"'pyre_primaryKey' as well; a table has one primary key, declared one way"
+        )
+        # all done
+        return
+
     # table attributes that generate the table wide declaration statements; initialized by my
     # metaclass at compile time
     _pyre_primaryKeys = None  # the fields of my primary key, in order
