@@ -29,6 +29,8 @@ class Schemer(records.templater):
         # chain up
         table = super().__new__(cls, name, bases, attributes, id=id, **kwds)
 
+        # record the name i land on the database under, which a mixin does not have
+        table.pyre_id = id
         # tables with public names
         if id is not None:
             # get added to the global schema

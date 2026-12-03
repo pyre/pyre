@@ -94,6 +94,37 @@ class Table(records.record, metaclass=Schemer):
         # and return
         return cls
 
+    # landing on the database
+    @classmethod
+    def pyre_landing(cls, action):
+        """
+        Make sure i may land on the database, where a statement is about to {action} me: only a
+        table declared with an id does; a table without one is a mixin, which contributes its
+        fields to the tables derived from it and is never a table of its own
+        """
+        # a table with an id
+        if cls.pyre_id is not None:
+            # may land
+            return cls
+        # what is wrong with the others
+        complaint = (
+            f"table {cls.pyre_name!r} has no id, so it is a mixin, which cannot be {action}; "
+            f"a table lands on the database under the id it is declared with"
+        )
+        # get the journal
+        import journal
+
+        # make a channel
+        channel = journal.firewall("pyre.db")
+        # and complain
+        channel.log(complaint)
+        # get the exceptions
+        from .. import exceptions
+
+        # past the complaint, the statement is refused, so nothing lands under the name of my
+        # class
+        raise exceptions.InterfaceError(diagnostic=complaint)
+
     # what i depend on
     @classmethod
     def pyre_referencedTables(cls):
@@ -117,6 +148,9 @@ class Table(records.record, metaclass=Schemer):
             tables[table] = None
         # hand them over
         return tuple(tables)
+
+    # metaclass decorations; treat as read-only
+    pyre_id = None  # the name i land on the database under; a mixin has none
 
     # implementation details
     # table attributes that generate the table wide declaration statements; initialized by my
