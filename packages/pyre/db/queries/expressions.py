@@ -8,22 +8,36 @@
 # the nodes of the algebra of the fields
 from ... import descriptors
 
+# the expressions whose values only the server decides
+from .ServerSide import ServerSide
+
 
 # unary expressions
-class UnaryPostfix:
+class UnaryPostfix(ServerSide, descriptors.stem.operator):
     """
     The base class of the expressions that apply an operator to the operand that precedes it
+
+    A postfix expression is a node of the algebra of the fields: its one operand is the
+    expression the operator applies to, so it combines with others through {&} and {|}, and
+    takes part in projections like any other expression
     """
 
     # public data
-    operand = None  # the expression the operator applies to
+    @property
+    def operand(self):
+        """
+        The expression the operator applies to
+        """
+        # it is my one operand
+        (operand,) = self.operands
+        # hand it off
+        return operand
 
     # meta-methods
     def __init__(self, operand, **kwds):
-        # chain up
-        super().__init__(**kwds)
-        # store my value
-        self.operand = operand
+        # chain up, with the expression as my one operand, and the refusal to decide it in python
+        # as my evaluator
+        super().__init__(evaluator=self.evaluate, operands=(operand,), **kwds)
         # all done
         return
 
@@ -32,6 +46,10 @@ class IsNull(UnaryPostfix):
     """
     The test of whether the field reference {operand} is {NULL}
     """
+
+    # public data
+    # what i compute, as the report of an evaluation names it
+    meaning = "a test for NULL"
 
     # visiting
     def _pyre_identify(self, authority, **kwds):
@@ -47,6 +65,10 @@ class IsNotNull(UnaryPostfix):
     The test of whether the field reference {operand} is anything but {NULL}
     """
 
+    # public data
+    # what i compute, as the report of an evaluation names it
+    meaning = "a test for anything but NULL"
+
     # visiting
     def _pyre_identify(self, authority, **kwds):
         """
@@ -57,10 +79,27 @@ class IsNotNull(UnaryPostfix):
 
 
 # the negation of a predicate
-class Negation:
+class Negation(ServerSide, descriptors.stem.operator):
     """
     The negation of the predicate {predicate}
+
+    A negation is a node of the algebra of the fields, whose one operand is the predicate it
+    negates, so it combines with others through {&} and {|}
     """
+
+    # public data
+    # what i compute, as the report of an evaluation names it
+    meaning = "a negation"
+
+    @property
+    def predicate(self):
+        """
+        The predicate i negate
+        """
+        # it is my one operand
+        (predicate,) = self.operands
+        # hand it off
+        return predicate
 
     # visiting
     def _pyre_identify(self, authority, **kwds):
@@ -72,20 +111,36 @@ class Negation:
 
     # meta-methods
     def __init__(self, predicate, **kwds):
-        # chain up
-        super().__init__(**kwds)
-        # save the predicate i negate
-        self.predicate = predicate
+        # chain up, with the predicate as my one operand, and the refusal to decide it in python
+        # as my evaluator
+        super().__init__(evaluator=self.evaluate, operands=(predicate,), **kwds)
         # all done
         return
 
 
 # membership
-class IsIn:
+class IsIn(ServerSide, descriptors.stem.operator):
     """
     The test of whether the field reference {field} holds one of {values}: a sequence of values,
     or a query of one column, whose rows supply them
+
+    A test of membership is a node of the algebra of the fields, whose one operand is the field,
+    so it combines with others through {&} and {|}
     """
+
+    # public data
+    # what i compute, as the report of an evaluation names it
+    meaning = "a test of membership"
+
+    @property
+    def field(self):
+        """
+        The field whose value is tested
+        """
+        # it is my one operand
+        (field,) = self.operands
+        # hand it off
+        return field
 
     # visiting
     def _pyre_identify(self, authority, **kwds):
@@ -97,25 +152,27 @@ class IsIn:
 
     # meta-methods
     def __init__(self, field, values, **kwds):
-        # chain up
-        super().__init__(**kwds)
-        # save my field reference
-        self.field = field
-        # and the values, as they were given
+        # chain up, with the field as my one operand, and the refusal to decide it in python as
+        # my evaluator
+        super().__init__(evaluator=self.evaluate, operands=(field,), **kwds)
+        # save the values, as they were given
         self.values = values
         # all done
         return
 
 
 # some built-in functions
-class Cast(descriptors.stem.operator):
+class Cast(ServerSide, descriptors.stem.operator):
     """
     The conversion of the value of a field to another type
 
-    A cast is a node of the algebra of the fields: its one operand is the field, its evaluator
-    converts a value to the target type, and it takes part in projections and comparisons like
-    any other expression
+    A cast is a node of the algebra of the fields: its one operand is the field, and it takes
+    part in projections and comparisons like any other expression
     """
+
+    # public data
+    # what i compute, as the report of an evaluation names it
+    meaning = "a conversion"
 
     # interface
     def coerce(self, value, **kwds):
@@ -135,8 +192,9 @@ class Cast(descriptors.stem.operator):
 
     # meta-methods
     def __init__(self, field, targetType, **kwds):
-        # chain up, with the field as my one operand and the conversion as my evaluator
-        super().__init__(evaluator=targetType.coerce, operands=(field,), **kwds)
+        # chain up, with the field as my one operand, and the refusal to convert it in python as
+        # my evaluator
+        super().__init__(evaluator=self.evaluate, operands=(field,), **kwds)
         # save the target type
         self.targetType = targetType
         # all done
@@ -144,13 +202,28 @@ class Cast(descriptors.stem.operator):
 
 
 # some built-in operators
-class Like:
+class Like(ServerSide, descriptors.stem.operator):
     """
     The match of a field against a pattern, in which a backslash escapes the wildcards
+
+    A match is a node of the algebra of the fields, whose one operand is the field, so it
+    combines with others through {&} and {|}
     """
 
     # public data
+    # what i compute, as the report of an evaluation names it
+    meaning = "a match against a pattern"
     escape = "\\"  # the character that escapes the wildcards in my pattern
+
+    @property
+    def field(self):
+        """
+        The field whose value is matched
+        """
+        # it is my one operand
+        (field,) = self.operands
+        # hand it off
+        return field
 
     # visiting
     def _pyre_identify(self, authority, **kwds):
@@ -162,11 +235,10 @@ class Like:
 
     # meta-methods
     def __init__(self, field, pattern, **kwds):
-        # chain up
-        super().__init__(**kwds)
-        # save my field reference
-        self.field = field
-        # and the pattern
+        # chain up, with the field as my one operand, and the refusal to decide it in python as
+        # my evaluator
+        super().__init__(evaluator=self.evaluate, operands=(field,), **kwds)
+        # save the pattern
         self.pattern = pattern
         # all done
         return

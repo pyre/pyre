@@ -478,7 +478,50 @@ class Server(pyre.component, implements=DataStore):
         # the target type knows what it is
         return node.targetType._pyre_identify(authority=self, value=value, **kwds)
 
+    def _pyre_onIsNull(self, node, value, **kwds):
+        """
+        Turn {value}, the outcome of the test {node} of whether a field is {NULL}, into a truth
+        """
+        # the outcome of a test is a truth
+        return self._truth(value=value, **kwds)
+
+    def _pyre_onIsNotNull(self, node, value, **kwds):
+        """
+        Turn {value}, the outcome of the test {node} of whether a field is anything but {NULL},
+        into a truth
+        """
+        # the outcome of a test is a truth
+        return self._truth(value=value, **kwds)
+
+    def _pyre_onNegation(self, node, value, **kwds):
+        """
+        Turn {value}, the outcome of the negation {node} of a predicate, into a truth
+        """
+        # the outcome of a test is a truth
+        return self._truth(value=value, **kwds)
+
+    def _pyre_onIsIn(self, node, value, **kwds):
+        """
+        Turn {value}, the outcome of the test {node} of membership, into a truth
+        """
+        # the outcome of a test is a truth
+        return self._truth(value=value, **kwds)
+
+    def _pyre_onLike(self, node, value, **kwds):
+        """
+        Turn {value}, the outcome of the match {node} of a field against a pattern, into a truth
+        """
+        # the outcome of a test is a truth
+        return self._truth(value=value, **kwds)
+
     # implementation details
+    def _truth(self, value, **kwds):
+        """
+        Turn {value}, the outcome of a test as the back end sent it, into a truth
+        """
+        # a truth is a boolean, and the back end knows how it sends one
+        return pyre.schemata.bool()._pyre_identify(authority=self, value=value, **kwds)
+
     def _returned(self, returning, tables):
         """
         Build the selection of the rows a statement on {tables} hands back: {returning} is a
