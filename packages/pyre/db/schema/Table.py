@@ -47,8 +47,8 @@ class Table(records.record, metaclass=Schemer):
             cls._pyre_keysClash()
         # the others are added at the end
         cls._pyre_primaryKeys.append(field)
-        # and marked as fields of the key, which refuse {NULL}
-        field._keyed = True
+        # and the fields of the key refuse {NULL}
+        field.optional = False
         # and return
         return cls
 
@@ -207,6 +207,16 @@ class Table(records.record, metaclass=Schemer):
             tables[table] = None
         # hand them over
         return tuple(tables)
+
+    # the readers of records
+    @classmethod
+    def pyre_absent(cls, measure):
+        """
+        The value of {measure} in the rows of a source that has no column for it: {DEFAULT},
+        which leaves the value to the database
+        """
+        # the column is not given
+        return cls.default
 
     # metaclass decorations; treat as read-only
     pyre_id = None  # the name i land on the database under; a mixin has none
