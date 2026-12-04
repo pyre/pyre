@@ -6,6 +6,7 @@
 
 
 # externals
+import collections.abc
 import typing
 
 
@@ -113,7 +114,7 @@ class TrivialCommunicator:
         # as above
         return [item]
 
-    def scatter(self, items: typing.Sequence, root: int = 0) -> typing.Any:
+    def scatter(self, items: collections.abc.Sequence, root: int = 0) -> typing.Any:
         """
         Hand the nth cell of {items} to the nth process; only {root}'s {items} matters
         """
@@ -122,7 +123,7 @@ class TrivialCommunicator:
         # so it brought exactly one cell, and that cell is addressed to it
         return self._one(items)
 
-    def alltoall(self, items: typing.Sequence) -> list:
+    def alltoall(self, items: collections.abc.Sequence) -> list:
         """
         Hand the nth cell of every process's {items} to the nth process
         """
@@ -145,14 +146,16 @@ class TrivialCommunicator:
         # delegate
         return self.allgather(item=item)
 
-    def scatterObject(self, items: typing.Sequence = None, root: int = 0) -> typing.Any:
+    def scatterObject(
+        self, items: collections.abc.Sequence | None = None, root: int = 0
+    ) -> typing.Any:
         """
         Hand the nth object of {items} to the nth process; only {root}'s {items} matters
         """
         # delegate
         return self.scatter(items=items, root=root)
 
-    def alltoallObject(self, items: typing.Sequence) -> list:
+    def alltoallObject(self, items: collections.abc.Sequence) -> list:
         """
         Hand the nth object of every process's {items} to the nth process
         """
@@ -189,7 +192,7 @@ class TrivialCommunicator:
         # all done
         return
 
-    def _one(self, items: typing.Sequence) -> typing.Any:
+    def _one(self, items: collections.abc.Sequence) -> typing.Any:
         """
         Extract the single cell that {items} must hold, one per process
         """
