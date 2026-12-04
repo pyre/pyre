@@ -35,13 +35,6 @@ class String(Schema):
         # caused by issues in the {value} class, so let them through
         return str(value)
 
-    def empty(self):
-        """
-        The value of a field whose text is empty, which is text like any other
-        """
-        # the empty text
-        return ""
-
     # visiting
     def _pyre_identify(self, authority, **kwds):
         """
