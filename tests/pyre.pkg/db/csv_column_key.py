@@ -7,8 +7,8 @@
 
 
 """
-Check that a csv source must have the column of a field of the primary key the table
-declares
+Check that a csv source may lack the column of a field of the primary key the table declares:
+the field holds {DEFAULT}, and what that means is up to the database
 """
 
 
@@ -37,18 +37,10 @@ def test():
     source = io.StringIO("name\nalec\n")
     # make a reader
     csv = pyre.records.csv()
-    # attempt to
-    try:
-        # read the source
-        rows = tuple(csv.immutable(layout=Person, stream=source))
-    # which is refused before its first row
-    except pyre.records.exceptions.MissingColumnError as error:
-        # by naming the field
-        assert error.field == "id", error.field
-    # anything else
-    else:
-        # is a failure
-        assert False, rows
+    # read the source
+    (row,) = csv.immutable(layout=Person, stream=source)
+    # the id is not given
+    assert row.id is pyre.db.default, row.id
     # all done
     return
 

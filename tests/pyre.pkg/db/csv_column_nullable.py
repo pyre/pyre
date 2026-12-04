@@ -7,7 +7,8 @@
 
 
 """
-Check that a csv source may lack the column of a field that takes {NULL}
+Check that a csv source may lack the column of a field that takes {NULL}: the field holds
+{DEFAULT}, and what that means is up to the database
 """
 
 
@@ -35,8 +36,8 @@ def test():
     csv = pyre.records.csv()
     # read the source
     (row,) = csv.immutable(layout=Person, stream=source)
-    # the nickname takes its default
-    assert row.nickname == None, row.nickname
+    # the nickname is not given
+    assert row.nickname is pyre.db.default, row.nickname
     # all done
     return
 

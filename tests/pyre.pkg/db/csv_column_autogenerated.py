@@ -7,7 +7,8 @@
 
 
 """
-Check that a csv source may lack the column of the key the server assigns
+Check that a csv source may lack the column of the key the server assigns: the field holds
+{DEFAULT}, so the server assigns its value
 """
 
 
@@ -35,8 +36,8 @@ def test():
     csv = pyre.records.csv()
     # read the source
     (row,) = csv.immutable(layout=Person, stream=source)
-    # the id takes its default
-    assert row.id == None, row.id
+    # the id is not given
+    assert row.id is pyre.db.default, row.id
     # all done
     return
 
