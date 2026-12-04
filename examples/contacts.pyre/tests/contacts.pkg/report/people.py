@@ -42,21 +42,21 @@ def test():
         {
             "id": "aldo",
             "name": "Aldo Brenner",
-            "addresses": [("14 Linden Row", "", "USA")],
+            "addresses": [("14 Linden Row", None, "USA")],
             "emails": ["aldo@example.com"],
-            "phones": [("+1 555 0101", "")],
+            "phones": [("+1 555 0101", None)],
         },
         {
             "id": "bea",
             "name": "Beatriz Quiroga",
             "addresses": [("220 Avenida Mirador", "Piso 3", "Spain")],
             "emails": ["bea.quiroga@example.org"],
-            "phones": [("+34 555 0102", "")],
+            "phones": [("+34 555 0102", None)],
         },
         {
             "id": "cyril",
             "name": "Cyril Ashdown",
-            "addresses": [("9 Thornbury Close", "", "UK")],
+            "addresses": [("9 Thornbury Close", None, "UK")],
             "emails": ["cyril@example.net"],
             "phones": [],
         },
@@ -70,16 +70,16 @@ def test():
         {
             "id": "emil",
             "name": "Emil Varga",
-            "addresses": [("3 Kertész utca", "", "Hungary")],
+            "addresses": [("3 Kertész utca", None, "Hungary")],
             "emails": ["emil.varga@example.org"],
             "phones": [],
         },
         {
             "id": "farah",
             "name": "Farah Nazari",
-            "addresses": [("41 Cedar Court", "", "Canada")],
+            "addresses": [("41 Cedar Court", None, "Canada")],
             "emails": ["farah@example.net"],
-            "phones": [("+1 555 0106", "")],
+            "phones": [("+1 555 0106", None)],
         },
         {
             "id": "goran",
@@ -91,7 +91,7 @@ def test():
         {
             "id": "hana",
             "name": "Hana Moravec",
-            "addresses": [("18 Na Příkopě", "", "Czechia")],
+            "addresses": [("18 Na Příkopě", None, "Czechia")],
             "emails": ["hana@example.org"],
             "phones": [],
         },
@@ -107,7 +107,7 @@ def test():
             "name": "June Callender",
             "addresses": [],
             "emails": ["june@example.com"],
-            "phones": [("+1 555 0110", "")],
+            "phones": [("+1 555 0110", None)],
         },
         {
             "id": "kenji",
@@ -121,7 +121,7 @@ def test():
             "name": "Lena Fairweather",
             "addresses": [],
             "emails": ["lena@example.net"],
-            "phones": [("+44 555 0112", "")],
+            "phones": [("+44 555 0112", None)],
         },
     ], report["people"]
     # all done
