@@ -162,17 +162,23 @@ class Executive:
         return timers.wall(**kwds)
 
     # support for internal requests
-    def configure(self, namespace, locator):
+    def configure(self, namespace, locator, cfgpath=None):
         """
-        Locate and load all accessible configuration files for the given {namespace}
+        Locate and load all accessible configuration files for the given {namespace}, from the
+        folders in {cfgpath}, or the configuration path when none is given
+
+        Each kind of configuration has two names, a raw one and one in the private folder of
+        {namespace}; each folder is searched for both before the next one, so a file in a
+        folder that comes later, such as the working folder, overrides the ones in earlier
+        folders, such as the ones that ship with a package, whichever of the two names each
+        file has
         """
-        # first up, package level configuration based on the raw {namespace}; first in the
-        # raw directory
-        self.configureStem(stem=namespace, locator=locator, priority=self.priority.package)
-        # and then in the private subdirectory
-        stem = f"{namespace}/{namespace}"
+        # first up, package level configuration, in the raw directory and in the private one
+        stems = [namespace, f"{namespace}/{namespace}"]
         # locate and load
-        self.configureStem(stem=stem, locator=locator, priority=self.priority.package)
+        self.configureStems(
+            stems=stems, cfgpath=cfgpath, locator=locator, priority=self.priority.package
+        )
 
         # next, we look for platform, machine, and user specific settings
         # get the host
@@ -189,38 +195,38 @@ class Executive:
         # form the user tag
         user = f"{self.user.username}@{nickname}"
 
-        # look for platform specific settings in a private subdirectory
+        # look for platform specific settings
         action = tracking.simple("while discovering the platform characteristics")
         # chain to the existing locator
         chain = tracking.chain(action, locator)
-        # first in the raw directory
-        self.configureStem(stem=distro, priority=self.priority.user, locator=chain)
-        # but also in the private subdirectory
-        stem = f"{namespace}/platforms/{distro}"
+        # in the raw directory and in the private one
+        stems = [distro, f"{namespace}/platforms/{distro}"]
         # attempt to load any matching configuration files
-        self.configureStem(stem=stem, priority=self.priority.user, locator=chain)
+        self.configureStems(
+            stems=stems, cfgpath=cfgpath, locator=chain, priority=self.priority.user
+        )
 
         # look for host specific settings
         action = tracking.simple("while discovering the host characteristics")
         # chain to the existing locator
         chain = tracking.chain(action, locator)
-        # first in the raw directory
-        self.configureStem(stem=nickname, priority=self.priority.user, locator=chain)
-        # but also in the private directory
-        stem = f"{namespace}/hosts/{nickname}"
+        # in the raw directory and in the private one
+        stems = [nickname, f"{namespace}/hosts/{nickname}"]
         # attempt to load any matching configuration files
-        self.configureStem(stem=stem, priority=self.priority.user, locator=chain)
+        self.configureStems(
+            stems=stems, cfgpath=cfgpath, locator=chain, priority=self.priority.user
+        )
 
-        # finally, look for a {user@host} configuration files
+        # finally, look for {user@host} configuration files
         action = tracking.simple("while loading the user specific configuration")
         # chain to the existing locator
         chain = tracking.chain(action, locator)
-        # first in the raw directory
-        self.configureStem(stem=user, priority=self.priority.user, locator=chain)
-        # but also in the private directory
-        stem = f"{namespace}/users/{user}"
+        # in the raw directory and in the private one
+        stems = [user, f"{namespace}/users/{user}"]
         # attempt to load any matching configuration files
-        self.configureStem(stem=stem, priority=self.priority.user, locator=chain)
+        self.configureStems(
+            stems=stems, cfgpath=cfgpath, locator=chain, priority=self.priority.user
+        )
 
         # all done
         return
@@ -229,9 +235,19 @@ class Executive:
         """
         Locate and load all accessible configuration files for the given {stem}
         """
+        # search for the one stem
+        return self.configureStems(
+            stems=[stem], cfgpath=cfgpath, locator=locator, priority=priority
+        )
+
+    def configureStems(self, stems, locator, cfgpath=None, priority=priority.package):
+        """
+        Locate and load all accessible configuration files for the given {stems}; each folder
+        of {cfgpath} is searched for all of them, in order, before the next folder
+        """
         # show me
-        # print("Executive.configureStem:")
-        # print(f"    stem={stem}")
+        # print("Executive.configureStems:")
+        # print(f"    stems={stems}")
         # print(f"    cfgpath={cfgpath}")
         # print(f"    locator={locator}")
         # print(f"    priority={priority}")
@@ -246,8 +262,9 @@ class Executive:
             # use the default
             cfgpath = reversed(ns.configpath)
 
-        # form all possible combinations of filename fragments for the configuration sources
-        scope = itertools.product(cfgpath, [stem], cfg.encodings())
+        # form all possible combinations of filename fragments for the configuration sources,
+        # folder by folder, so that the files in later folders override the earlier ones
+        scope = itertools.product(cfgpath, stems, cfg.encodings())
         # look for each one
         for root, filename, extension in scope:
             # build the {uri}
