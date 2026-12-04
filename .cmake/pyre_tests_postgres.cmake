@@ -93,6 +93,8 @@ function(pyre_test_postgres_cluster suite)
   # each of them with the installed pyre
   set_property(TEST ${fixture}.clear ${fixture}.init ${fixture}.start PROPERTY ENVIRONMENT
     PYTHONPATH=${PYRE_DEST_FULL_PACKAGES}
+    # with the bytecode cached in the build tree, out of the source tree
+    PYTHONPYCACHEPREFIX=${PROJECT_BINARY_DIR}/pycache
     )
   # in that order
   set_property(TEST ${fixture}.init PROPERTY DEPENDS ${fixture}.clear)
@@ -109,6 +111,8 @@ function(pyre_test_postgres_cluster suite)
   # with the installed pyre
   set_property(TEST ${fixture}.stop PROPERTY ENVIRONMENT
     PYTHONPATH=${PYRE_DEST_FULL_PACKAGES}
+    # with the bytecode cached in the build tree, out of the source tree
+    PYTHONPYCACHEPREFIX=${PROJECT_BINARY_DIR}/pycache
     )
   # after every test of the suite, whether they passed or not
   set_property(TEST ${fixture}.stop PROPERTY FIXTURES_CLEANUP ${fixture})
