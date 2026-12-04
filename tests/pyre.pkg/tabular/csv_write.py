@@ -49,12 +49,12 @@ def test():
 
     # the stream belongs to us, so it is still open
     assert not stream.closed
-    # it should hold a row of headers, and a row for each record
+    # it should hold a row of headers, and a row for each record, with the text quoted
     expected = "".join(
         (
-            "sku,description,price\r\n",
-            "4000,tomatoes,2.95\r\n",
-            "4001,peppers,0.35\r\n",
+            '"sku","description","price"\r\n',
+            '"4000","tomatoes",2.95\r\n',
+            '"4001","peppers",0.35\r\n',
         )
     )
     # which it does
