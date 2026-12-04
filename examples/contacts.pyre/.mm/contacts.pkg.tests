@@ -26,6 +26,13 @@ tests.contacts.pkg.postgres.cycle.argv := --cluster.programs=$(postgres.bin)
 # and it is skipped where they are not
 contacts.pkg.tests.drivers.exclude += ${if $(contacts.postgres.programs),,postgres/cycle.py}
 
+# the csv reader of python 3.12 ignores {QUOTE_NOTNULL}, a defect fixed in 3.13, so the empty
+# cells of the sample read as empty text instead of no value; the driver that checks them runs on
+# 3.13 and later, under the python3 that runs every driver
+contacts.python.minor := ${shell python3 -c "import sys; print(sys.version_info.minor)"}
+# and is skipped on 3.12
+contacts.pkg.tests.drivers.exclude += ${if ${filter 12,$(contacts.python.minor)},report/people.py,}
+
 
 # clean up the files of statements the drivers keep for inspection
 tests.contacts.pkg.sqlite.statements.clean := statements.sql
