@@ -775,6 +775,8 @@ pyre_test_python_testcase(tests/pyre.pkg/framework/executive_resolve_badImport.p
 pyre_test_python_testcase(tests/pyre.pkg/framework/executive_resolve_syntaxError.py)
 pyre_test_python_testcase(tests/pyre.pkg/framework/fileserver_open_errors.py)
 pyre_test_python_testcase(tests/pyre.pkg/framework/executive_guesses.py)
+pyre_test_python_testcase(tests/pyre.pkg/framework/executive_configuration_order.py)
+pyre_test_python_testcase(tests/pyre.pkg/framework/executive_configuration_order_user.py)
 pyre_test_python_testcase(tests/pyre.pkg/framework/executive_validate.py)
 # reverted pending review; in mm's drivers.exclude
 # pyre_test_python_testcase(tests/pyre.pkg/framework/executive_shelves.py)
@@ -795,6 +797,21 @@ set(framework_executive_guesses_cleanup
 pyre_test_testcase_shell_fixture(
   "" "${framework_executive_guesses_cleanup}"
   tests/pyre.pkg/framework/executive_guesses.py
+  )
+# the drivers of the configuration order leave their scratch folders behind for inspection
+set(framework_executive_configuration_order_cleanup
+  "rm -rf executive_configuration_order.scratch"
+  )
+pyre_test_testcase_shell_fixture(
+  "" "${framework_executive_configuration_order_cleanup}"
+  tests/pyre.pkg/framework/executive_configuration_order.py
+  )
+set(framework_executive_configuration_order_user_cleanup
+  "rm -rf executive_configuration_order_user.scratch"
+  )
+pyre_test_testcase_shell_fixture(
+  "" "${framework_executive_configuration_order_user_cleanup}"
+  tests/pyre.pkg/framework/executive_configuration_order_user.py
   )
 
 
