@@ -12,9 +12,6 @@ import journal
 # superclass
 from .Location import Location
 
-# typing
-import typing
-
 
 # attributes
 class Attribute(Location):

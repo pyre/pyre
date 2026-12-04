@@ -9,7 +9,7 @@
 import journal
 
 # typing
-import typing
+import collections.abc
 from .. import libh5
 
 
@@ -44,7 +44,7 @@ class Raster:
         return self._dataset._pyre_layout
 
     @property
-    def shape(self) -> typing.List[int]:
+    def shape(self) -> list[int]:
         """
         Get my extent along each axis
         """
@@ -84,7 +84,7 @@ class Raster:
         return self.dcpl.layout
 
     @property
-    def chunk(self) -> typing.Optional[typing.List[int]]:
+    def chunk(self) -> list[int] | None:
         """
         Get my chunk shape, or {None} if my on-disk representation is not chunked
         """
@@ -122,8 +122,8 @@ class Raster:
     def tile(
         self,
         *,
-        origin: typing.Optional[typing.Sequence[int]] = None,
-        shape: typing.Optional[typing.Sequence[int]] = None,
+        origin: collections.abc.Sequence[int] | None = None,
+        shape: collections.abc.Sequence[int] | None = None,
     ):
         """
         Allocate a dense grid on the heap over the window at {origin} with the given {shape}
@@ -158,8 +158,8 @@ class Raster:
     def mosaic(
         self,
         *,
-        origin: typing.Optional[typing.Sequence[int]] = None,
-        shape: typing.Optional[typing.Sequence[int]] = None,
+        origin: collections.abc.Sequence[int] | None = None,
+        shape: collections.abc.Sequence[int] | None = None,
     ):
         """
         Build an out-of-core view of my data over the window at {origin} with the given

@@ -12,7 +12,6 @@ import pyre
 from .Inspector import Inspector
 
 # typing
-import typing
 from .. import libh5
 from .. import schema
 from .Object import Object
@@ -23,7 +22,7 @@ from .File import File
 # type aliases
 H5Group = libh5.Group
 H5DataSet = libh5.DataSet
-H5Object = typing.Union[H5Group, H5DataSet]
+type H5Object = H5Group | H5DataSet
 H5ObjectType = libh5.ObjectType
 
 

@@ -16,7 +16,6 @@ from .Datatype import Datatype
 
 # typing
 import pyre
-import typing
 from .. import libh5
 from .. import disktypes
 from .. import memtypes
@@ -43,10 +42,10 @@ class Inspector:
     # convenient access
     def _pyre_inspect(
         self,
-        h5id: typing.Union[H5DataSet, H5Group],
+        h5id: H5DataSet | H5Group,
         path: pyre.primitives.path,
-        query: typing.Optional[schema.descriptor] = None,
-        depth: typing.Optional[int] = None,
+        query: schema.descriptor | None = None,
+        depth: int | None = None,
     ) -> Object:
         """
         Build the hierarchy rooted at {path} that is contained within the given {h5id}
@@ -65,10 +64,10 @@ class Inspector:
     # object factories
     def _pyre_queryObject(
         self,
-        h5id: typing.Union[H5DataSet, H5Group],
+        h5id: H5DataSet | H5Group,
         path: pyre.primitives.path,
         query: schema.descriptor,
-        depth: typing.Optional[int] = None,
+        depth: int | None = None,
     ) -> Object:
         """
         Build the hierarchy rooted at {path} that is contained within the given {h5id},
@@ -90,7 +89,7 @@ class Inspector:
         h5id: H5Group,
         path: pyre.primitives.path,
         query: schema.group,
-        depth: typing.Optional[int] = None,
+        depth: int | None = None,
     ) -> Group:
         """
         Build a group at {path}
@@ -182,9 +181,9 @@ class Inspector:
     # object factories
     def _pyre_inferObject(
         self,
-        h5id: typing.Union[H5DataSet, H5Group],
+        h5id: H5DataSet | H5Group,
         path: pyre.primitives.path,
-        depth: typing.Optional[int] = None,
+        depth: int | None = None,
     ) -> Object:
         """
         Build the hierarchy rooted at {path} that is contained within the given {h5id}
@@ -207,7 +206,7 @@ class Inspector:
         self,
         h5id: H5Group,
         path: pyre.primitives.path,
-        depth: typing.Optional[int] = None,
+        depth: int | None = None,
     ) -> Group:
         """
         Build a group at {path}
@@ -261,8 +260,8 @@ class Inspector:
     def _pyre_inferDescriptor(
         self,
         name: str,
-        h5id: typing.Union[H5Group, H5DataSet],
-        depth: typing.Optional[int] = None,
+        h5id: H5Group | H5DataSet,
+        depth: int | None = None,
     ) -> schema.descriptor:
         """
         Build a specification for {h5id} given its {h5type}
@@ -278,7 +277,7 @@ class Inspector:
 
     # group structure
     def _pyre_inferGroupDescriptor(
-        self, name: str, h5id: H5Group, depth: typing.Optional[int] = None
+        self, name: str, h5id: H5Group, depth: int | None = None
     ) -> schema.group:
         """
         Build a group

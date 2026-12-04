@@ -12,7 +12,6 @@ from .Location import Location
 from .Attribute import Attribute
 
 # typing
-import typing
 from .. import schema
 
 
@@ -23,7 +22,7 @@ class Object(Location):
     """
 
     # metamethods
-    def __init__(self, layout: typing.Optional[schema.descriptor] = None, **kwds):
+    def __init__(self, layout: schema.descriptor | None = None, **kwds):
         # chain up
         super().__init__(**kwds)
         # record my type

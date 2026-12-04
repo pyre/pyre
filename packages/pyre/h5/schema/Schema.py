@@ -14,7 +14,7 @@ from .Dimension import Dimension
 from .Inventory import Inventory
 
 # typing
-import typing
+import collections.abc
 
 
 # the generator of group structure
@@ -27,10 +27,10 @@ class Schema(AttributeClassifier):
     def __new__(
         cls,
         name: str,
-        bases: typing.Sequence[type],
+        bases: collections.abc.Sequence[type],
         attributes: dict,
         *,
-        location: typing.Optional[str] = None,
+        location: str | None = None,
         **kwds,
     ):
         """

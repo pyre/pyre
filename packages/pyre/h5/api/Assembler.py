@@ -16,9 +16,6 @@ from .Object import Object
 from .Group import Group
 from .Dataset import Dataset
 
-# typing
-import typing
-
 
 # give shape to a schema
 class Assembler:
@@ -35,7 +32,7 @@ class Assembler:
         return descriptor._pyre_identify(authority=self)
 
     # framework hooks
-    def _pyre_onGroup(self, group: schema.group, parent: typing.Optional[Group] = None) -> Group:
+    def _pyre_onGroup(self, group: schema.group, parent: Group | None = None) -> Group:
         """
         Process a {group}
         """

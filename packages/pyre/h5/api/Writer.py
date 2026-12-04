@@ -13,7 +13,6 @@ import pyre
 from .Assembler import Assembler
 
 # typing
-import typing
 from .. import schema
 from .Object import Object
 from .Dataset import Dataset
@@ -41,8 +40,8 @@ class Writer:
     # interface
     def write(
         self,
-        data: typing.Optional[Object] = None,
-        query: typing.Optional[schema.descriptor] = None,
+        data: Object | None = None,
+        query: schema.descriptor | None = None,
         **kwds,
     ) -> None:
         """
@@ -87,7 +86,7 @@ class Writer:
         self,
         uri: pyre.primitives.uri,
         mode: str = "w",
-        fcpl: typing.Optional[libh5.properties.fcpl] = None,
+        fcpl: libh5.properties.fcpl | None = None,
         **kwds,
     ):
         # chain up
@@ -278,7 +277,7 @@ class Writer:
         # drop the mount prefix and join with dots
         return ".".join(list(location.names)[depth:])
 
-    def _pyre_open(self, uri: pyre.primitives.urilike, mode: str, **kwds) -> typing.Optional[File]:
+    def _pyre_open(self, uri: pyre.primitives.urilike, mode: str, **kwds) -> File | None:
         """
         Open an h5 file object
         """

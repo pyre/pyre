@@ -17,7 +17,6 @@ from .Group import Group
 
 # typing
 import pyre
-import typing
 from .. import schema
 from .Object import Object
 
@@ -32,7 +31,7 @@ class File(Group):
     def __init__(
         self,
         at: pyre.primitives.pathlike = "/",
-        layout: typing.Optional[schema.group] = None,
+        layout: schema.group | None = None,
         **kwds,
     ):
         # normalize the layout
@@ -87,7 +86,7 @@ class File(Group):
         self,
         uri,
         credentials: dict,
-        fapl: typing.Optional[libh5.properties.fapl],
+        fapl: libh5.properties.fapl | None,
         **kwds,
     ) -> "File":
         """
@@ -141,7 +140,7 @@ class File(Group):
         # otherwise, the library is the authority on whether the handle is still good
         return libh5.valid(h5id.hid)
 
-    def _pyre_diagnose(self, path: typing.Optional[pyre.primitives.pathlike] = None) -> Exception:
+    def _pyre_diagnose(self, path: pyre.primitives.pathlike | None = None) -> Exception:
         """
         Explain why i have nothing to offer at {path}
 
@@ -188,8 +187,8 @@ class File(Group):
     def _pyre_open(
         self,
         uri: pyre.primitives.pathlike,
-        fcpl: typing.Optional[libh5.properties.fcpl] = None,
-        fapl: typing.Optional[libh5.properties.fapl] = None,
+        fcpl: libh5.properties.fcpl | None = None,
+        fapl: libh5.properties.fapl | None = None,
         **kwds,
     ) -> "File":
         """

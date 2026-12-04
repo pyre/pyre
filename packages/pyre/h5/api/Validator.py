@@ -15,14 +15,13 @@ from .Reader import Reader
 from . import exceptions
 
 # typing
-import typing
 from .. import schema
 from .Dataset import Dataset
 from .Group import Group
 from .Location import Location
 
 # type aliases
-ErrorReport = typing.List[Exception]
+type ErrorReport = list[Exception]
 
 
 # content validator
@@ -36,7 +35,7 @@ class Validator(Reader):
         self,
         location: Location,
         spec: schema.descriptor,
-        report: typing.Optional[ErrorReport] = None,
+        report: ErrorReport | None = None,
     ) -> ErrorReport:
         """
         Generate a report of the deviation of {location} from its {spec}
