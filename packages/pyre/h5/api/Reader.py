@@ -15,7 +15,6 @@ from .File import File
 from .Explorer import Explorer
 
 # typing
-import typing
 from .. import schema
 from .Object import Object
 from .Dataset import Dataset
@@ -23,7 +22,7 @@ from .Group import Group
 from .Inspector import Inspector
 
 # type aliases
-ErrorReport = typing.List[Exception]
+type ErrorReport = list[Exception]
 
 
 # the reader
@@ -39,9 +38,9 @@ class Reader:
     def read(
         self,
         path: pyre.primitives.pathlike = "/",
-        query: typing.Optional[schema.descriptor] = None,
+        query: schema.descriptor | None = None,
         **kwds,
-    ) -> typing.Optional[Object]:
+    ) -> Object | None:
         """
         Open {uri} and extract an h5 {object} with the structure of {query} anchored at {path}
         """
@@ -71,8 +70,8 @@ class Reader:
         self,
         uri: pyre.primitives.uri,
         mode: str = "r",
-        credentials: typing.Optional[dict] = None,
-        fapl: typing.Optional[libh5.properties.fapl] = None,
+        credentials: dict | None = None,
+        fapl: libh5.properties.fapl | None = None,
         **kwds,
     ):
         # chain up
@@ -85,12 +84,12 @@ class Reader:
     # implementation details
     def _pyre_open(
         self,
-        uri: typing.Union[pyre.primitives.uri, str],
+        uri: pyre.primitives.uri | str,
         mode: str = "r",
-        credentials: typing.Optional[dict] = None,
-        fapl: typing.Optional[libh5.properties.fapl] = None,
+        credentials: dict | None = None,
+        fapl: libh5.properties.fapl | None = None,
         **kwds,
-    ) -> typing.Optional[File]:
+    ) -> File | None:
         """
         Open an h5 file object
         """

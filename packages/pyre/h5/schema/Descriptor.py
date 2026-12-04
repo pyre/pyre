@@ -7,7 +7,6 @@
 
 # support
 import journal
-import typing
 
 
 # the base node
@@ -17,7 +16,7 @@ class Descriptor:
     """
 
     # metamethods
-    def __init__(self, name: typing.Optional[str] = None, optional: bool = False, **kwds):
+    def __init__(self, name: str | None = None, optional: bool = False, **kwds):
         # chain up
         super().__init__(**kwds)
         # set my name; this does not have to be the name by which I am known to my container,
@@ -129,10 +128,10 @@ class Descriptor:
         return
 
     # implementation details
-    _pyre_name: typing.Optional[str] = None
+    _pyre_name: str | None = None
     # the absolute mount point of a root descriptor; {None} for interior nodes, whose
     # location is derived from the attribute name to which they are bound
-    _pyre_location: typing.Optional[str] = None
+    _pyre_location: str | None = None
     # whether my presence in a realized product is optional rather than contracted
     _pyre_optional: bool = False
 

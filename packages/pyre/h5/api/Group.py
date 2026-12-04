@@ -30,7 +30,7 @@ class Group(Object):
     # metamethods
     def __init__(
         self,
-        at: typing.Optional[pyre.primitives.pathlike] = "/",
+        at: pyre.primitives.pathlike | None = "/",
         **kwds,
     ):
         # chain  up

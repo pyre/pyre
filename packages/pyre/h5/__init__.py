@@ -6,7 +6,6 @@
 
 
 # support
-import typing
 from .. import primitives
 
 # get the bindings
@@ -31,7 +30,7 @@ if libh5 is not None:
         uri: primitives.uri,
         mode: str = "r",
         credentials=None,
-        fapl: typing.Optional[libh5.properties.fapl] = None,
+        fapl: libh5.properties.fapl | None = None,
         **kwds,
     ):
         """

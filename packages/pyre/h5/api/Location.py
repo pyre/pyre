@@ -13,7 +13,7 @@ import journal
 from .Identifier import Identifier
 
 # typing
-import typing
+import collections.abc
 
 
 # base class of all h5 objects that have an address
@@ -23,7 +23,7 @@ class Location(Identifier):
     """
 
     # metamethods
-    def __init__(self, at: typing.Optional[pyre.primitives.pathlike] = None, **kwds):
+    def __init__(self, at: pyre.primitives.pathlike | None = None, **kwds):
         # chain up
         super().__init__(**kwds)
         # record the location
@@ -33,21 +33,21 @@ class Location(Identifier):
 
     # framework hooks
     # access to contents by category; all trivial by default
-    def _pyre_datasets(self) -> typing.Sequence[str]:
+    def _pyre_datasets(self) -> collections.abc.Sequence[str]:
         """
         Generate a sequence of my datasets
         """
         # nothing from me
         return []
 
-    def _pyre_groups(self) -> typing.Sequence[str]:
+    def _pyre_groups(self) -> collections.abc.Sequence[str]:
         """
         Generate a sequence of my subgroups
         """
         # nothing from me
         return []
 
-    def _pyre_locations(self) -> typing.Sequence[str]:
+    def _pyre_locations(self) -> collections.abc.Sequence[str]:
         """
         Generate a sequence of contents
         """
