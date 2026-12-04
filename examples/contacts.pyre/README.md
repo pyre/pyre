@@ -54,8 +54,8 @@ missing or the build runs as root.
 ## The files
 
 Each csv file is named after the table its rows go to, and its first line names the columns.
-A column a file leaves out takes its default; an empty cell is empty text in a column of text,
-and a value nobody knows in every other column.
+A column a file leaves out takes its default. An empty cell is a value nobody knows, in every
+column; a quoted empty cell, `""`, is empty text.
 
 - `people.csv`, `companies.csv` and `products.csv` give the keys of their rows; loading them
   again writes over the rows with the same keys.
