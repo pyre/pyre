@@ -307,13 +307,18 @@ class Book(contacts.component, family="contacts.books.book", implements=contacts
     def convert(self, table, path, line, row, day):
         """
         Turn {row}, the values of the columns of {table} on {line} of {path}, as the reader made
-        them, into a record; a column the file lacks whose default is {NULL} holds a value nobody
+        them, into a record; a column the file lacks takes the default of its field, since the
+        book compares its records with the rows it holds, a default of {NULL} is a value nobody
         knows, and an entry that does not say when it takes effect takes effect on {day}
         """
         # the values, by field
         values = {}
         # go through the fields and the values of their columns
         for field, text in zip(table.pyre_measures, row):
+            # a column the file lacks
+            if text is contacts.db.default:
+                # takes the default of its field
+                text = field.default
             # the default {NULL}
             if text is contacts.db.null:
                 # holds a value nobody knows
