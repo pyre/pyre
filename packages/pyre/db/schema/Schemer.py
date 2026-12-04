@@ -154,7 +154,7 @@ class Schemer(records.templater):
         # refuse {NULL}
         for field in primary:
             # so mark them
-            field._keyed = True
+            field.optional = False
         # save my primary keys
         table._pyre_primaryKeys = primary
         # save my unique fields
