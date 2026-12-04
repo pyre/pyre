@@ -12,11 +12,10 @@ from .URI import URI as uri
 
 # typing
 import os
-import typing
 
-# my typing shorthands; use {Union} since PEP604 is not available before python 3.10
-pathlike = typing.Union[os.PathLike, str]
-urilike = typing.Union[uri, str]
+# my typing shorthands: the things that name a path, and the things that name a uri
+pathlike = os.PathLike | str
+urilike = uri | str
 
 
 # end of file
