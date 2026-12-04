@@ -7,23 +7,21 @@
 
 
 """
-Refuse to read records from a csv source that lacks the column of a required field
+Read records from a csv source that lacks the column of a field that refuses {None}: the reader
+has no opinion on what the field needs, so the field takes its default
 """
 
 
 def test():
     """
-    Read a csv source without a column for a required field, and check that the source is
-    refused with an exception that names the field
+    Read a csv source without a column for a field that refuses {None}, and check that the field
+    takes its default
     """
     # externals
     import io
 
     # access the package
     import pyre.records
-
-    # and its exceptions
-    from pyre.records.exceptions import MissingColumnError
 
     # a record
     class item(pyre.records.record):
@@ -37,28 +35,17 @@ def test():
         cost = pyre.records.float()
         # which every item must have
         cost.optional = False
+        # and which is free unless a source says otherwise
+        cost.default = 0.0
 
     # a source without a column for the cost
     source = io.StringIO("sku,price\n4000,2.0\n")
-
     # make a reader
     csv = pyre.records.csv()
-    # attempt to
-    try:
-        # read the source
-        tuple(csv.immutable(layout=item, stream=source))
-        # which should be refused
-        assert False, "unreachable"
-    # by saying the source has no column for the cost
-    except MissingColumnError as error:
-        # check that the exception names the field
-        assert error.field == "cost"
-        # and the record
-        assert error.name == "item"
-        # and carries the headers of the source
-        assert error.headers == ("sku", "price")
-        # and that its description says so
-        assert str(error) == "field 'cost' of 'item' matches no column", str(error)
+    # read the source
+    (record,) = csv.immutable(layout=item, stream=source)
+    # the cost takes its default
+    assert tuple(record) == ("4000", 0.0), tuple(record)
 
     # all done
     return
