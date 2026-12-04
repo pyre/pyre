@@ -13,8 +13,9 @@ from .URI import URI as uri
 # typing
 import os
 
-# my typing shorthands: the things that name a path, and the things that name a uri
+# my typing shorthands: the things that name a path
 pathlike = os.PathLike | str
+# and the things that name a uri
 urilike = uri | str
 
 
