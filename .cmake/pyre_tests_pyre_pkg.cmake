@@ -611,6 +611,11 @@ pyre_test_python_testcase(tests/pyre.pkg/tabular/csv_read.py)
 pyre_test_python_testcase(tests/pyre.pkg/tabular/csv_write.py)
 pyre_test_python_testcase(tests/pyre.pkg/tabular/csv_write_uri_closes.py)
 pyre_test_python_cleanup(csv_write_uri_closes.csv tests/pyre.pkg/tabular/csv_write_uri_closes.py)
+# the round trip reads empty cells back, so it runs on 3.13 and later, as the drivers of empty
+# cells do
+if(Python_VERSION VERSION_GREATER_EQUAL 3.13)
+  pyre_test_python_testcase(tests/pyre.pkg/tabular/csv_roundtrip.py)
+endif()
 
 
 #
