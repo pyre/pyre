@@ -153,6 +153,7 @@ pyre.pkg.tests.csv.empty := \
     records/csv_read_quoted_empty.py \
     db/csv_empty_cells.py \
     db/csv_quoted_empty.py \
+    tabular/csv_roundtrip.py \
 
 # are skipped on 3.12
 pyre.pkg.tests.drivers.exclude += \
