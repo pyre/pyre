@@ -7,8 +7,8 @@
 
 
 """
-Check that an empty cell of a csv source reads as {None}, except in a column of text, where it is
-empty text
+Check that an empty cell of a csv source without quotes reads as {None}, in a column of text as in
+every other column
 """
 
 
@@ -45,8 +45,8 @@ def test():
     csv = pyre.records.csv()
     # read the source
     (record,) = csv.immutable(layout=item, stream=source)
-    # the text is empty, and the rest is missing
-    assert tuple(record) == ("4000", "", None, None, None), tuple(record)
+    # every field but the first holds no value
+    assert tuple(record) == ("4000", None, None, None, None), tuple(record)
     # all done
     return
 
