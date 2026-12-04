@@ -13,7 +13,6 @@ import merlin
 from .Asset import Asset
 
 # type annotations
-import typing
 import collections.abc
 
 
@@ -76,7 +75,7 @@ class Library(
         # all done
         return super().build(builder=builder, **kwds)
 
-    def supports(self, requirements: typing.List[str]) -> bool:
+    def supports(self, requirements: list[str]) -> bool:
         """
         Check whether the external dependency {requirements} can be satisfied
         """
