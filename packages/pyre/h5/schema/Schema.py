@@ -88,8 +88,9 @@ class Schema(AttributeClassifier):
             localDescriptors.add(name)
             # and update the aliases
             aliases[descriptor._pyre_name] = name
-        # update the static layout
+        # update the static layout: the descriptors
         classDescriptors.update(localDescriptors)
+        # and the dimensions
         classDimensions.update(localDimensions)
 
         # now, go through my ancestors

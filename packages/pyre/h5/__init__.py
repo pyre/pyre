@@ -21,8 +21,9 @@ if libh5 is not None:
     from . import schema
     from . import api
 
-    # shortcuts
+    # shortcuts: the reader
     reader = api.reader
+    # and the writer
     writer = api.writer
 
     # convenience
