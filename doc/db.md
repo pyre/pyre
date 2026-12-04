@@ -109,12 +109,14 @@ and `DEFAULT` of the statements:
 ### Rows from csv files
 
 `pyre.records.csv().immutable(layout=Table, uri=path)` reads the rows of a table from a csv file
-whose first line names the columns. The decorations say which columns the file must have: a column
-that refuses `NULL`, because it is `notNull()`, `primary()` or a field of the key the table
-declares with `pyre_primaryKey`, that has no default, and whose values the server does not assign,
-is required, whatever the order of the decorations, and a file without it raises
-`pyre.records.exceptions.MissingColumnError` before its first row. A column the file lacks
-otherwise takes its default, which is `None` for a column without one. The cells follow the rule
+whose first line names the columns. A column the file lacks is not given: it holds the keyword
+`pyre.db.default`, so an insert leaves its value to the database, which supplies the column's
+default, assigns the value, or refuses the row when the column needs a value it does not have. The
+reader makes no judgment of its own on which columns a file must have. A field is `optional`, so
+it may hold `NULL`, unless it is `notNull()`, `primary()` or a field of the key the table declares
+with `pyre_primaryKey`; `optional` says nothing about whether a file must have its column. A
+record that is not a table takes the default of a field whose column the file lacks. The cells
+follow the rule
 of postgres: an empty cell without quotes is `None` in every column, and a quoted empty cell, `""`,
 is empty text. Python 3.12's `csv` reader does not follow this rule, a defect fixed in 3.13, and
 reads both as empty text.
