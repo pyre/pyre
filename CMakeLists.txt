@@ -120,7 +120,7 @@ endif()
 find_package(PostgreSQL 17)
 
 # python
-find_package(Python 3.11
+find_package(Python 3.12
     COMPONENTS Interpreter Development.Module
     OPTIONAL_COMPONENTS Development.Embed)
 
