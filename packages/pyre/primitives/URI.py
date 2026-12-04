@@ -8,7 +8,6 @@
 # externals
 import ipaddress
 import re
-import typing
 
 # my address (can be | is) a Path
 # currently, it's up to the user to use paths for the address field
@@ -84,9 +83,9 @@ class URI:
     def parse(
         cls,
         value,
-        scheme: typing.Optional[str] = None,
-        authority: typing.Optional[str] = None,
-        address: typing.Optional[str | Path] = None,
+        scheme: str | None = None,
+        authority: str | None = None,
+        address: str | Path | None = None,
     ):
         """
         Convert {value} into a {uri}
@@ -184,11 +183,11 @@ class URI:
 
     def clone(
         self,
-        scheme: typing.Optional[str] = None,
-        authority: typing.Optional[str] = None,
-        address: typing.Optional[str] = None,
-        query: typing.Optional[str] = None,
-        fragment: typing.Optional[str] = None,
+        scheme: str | None = None,
+        authority: str | None = None,
+        address: str | None = None,
+        query: str | None = None,
+        fragment: str | None = None,
     ):
         """
         Make a copy of me with the indicated adjustments
@@ -205,11 +204,11 @@ class URI:
     # meta-methods
     def __init__(
         self,
-        scheme: typing.Optional[str] = None,
-        authority: typing.Optional[str] = None,
-        address: typing.Optional[str] = None,
-        query: typing.Optional[str] = None,
-        fragment: typing.Optional[str] = None,
+        scheme: str | None = None,
+        authority: str | None = None,
+        address: str | None = None,
+        query: str | None = None,
+        fragment: str | None = None,
     ):
         # save my parts
         self.scheme = scheme
