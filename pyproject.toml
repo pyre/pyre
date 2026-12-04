@@ -33,13 +33,12 @@ maintainers = [
 ]
 # the floor: the oldest interpreter the test suite is known to pass under; CI exercises it and
 # everything newer (see .github/workflows/mm.yaml)
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 keywords = ["science", "framework"]
 classifiers = [
     "Development Status :: 6 - Mature",
     "License :: OSI Approved :: BSD License",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
@@ -55,7 +54,7 @@ editing = ["ruamel.yaml"]
 line-length = 100
 # the versions of python the code is formatted for; without an explicit list, black infers
 # one from {requires-python} that reaches past the interpreter it runs under
-target-version = ["py311", "py312", "py313", "py314"]
+target-version = ["py312", "py313", "py314"]
 # the sources black leaves alone, even when they are named on the command line: project
 # templates hold substitution markers that are not python until they are expanded, and one
 # test fixture is a syntax error on purpose
