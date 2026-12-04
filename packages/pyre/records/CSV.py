@@ -143,12 +143,18 @@ class CSV:
         """
         Write the records of {sheet} to the csv formatted {stream}, after a first row of headers
         that name the columns
+
+        Unless {kwds} asks for another quoting rule, text is quoted and a missing value is an
+        empty cell without quotes, so the reader tells empty text from no value
         """
         # access the package
         import csv
 
+        # quote text, so empty text and a missing value are written apart, unless the caller
+        # asks for another rule
+        options = {"quoting": csv.QUOTE_STRINGS, **kwds}
         # build a writer
-        writer = csv.writer(stream, **kwds)
+        writer = csv.writer(stream, **options)
         # save the headers
         writer.writerow(field.name for field in sheet.pyre_fields)
         # go through the data
