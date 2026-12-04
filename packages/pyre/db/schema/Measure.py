@@ -270,10 +270,9 @@ class Measure(records.measure):
     # value processing
     def isNone(self, value):
         """
-        Decide whether {value} stands for the absence of a value: in a column, only {None} does,
-        and text is text, whatever it says
+        Decide whether {value} is {NULL}; only {None} is
         """
-        # easy enough
+        # {None} is the only spelling of {NULL}
         return value is None
 
     # meta-methods
