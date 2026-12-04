@@ -7,8 +7,8 @@
 
 
 """
-Check that a csv source may lack the column of a field that refuses {NULL} but has a
-default, whichever is declared first
+Check that a csv source may lack the column of a field that refuses {NULL} but has a default,
+whichever is declared first: the field holds {DEFAULT}, so the database supplies the default
 """
 
 
@@ -38,8 +38,10 @@ def test():
     csv = pyre.records.csv()
     # read the source
     (row,) = csv.immutable(layout=Person, stream=source)
-    # both take their defaults
-    assert (row.city, row.country) == ("Pasadena", "USA"), (row.city, row.country)
+    # the city is not given
+    assert row.city is pyre.db.default, row.city
+    # and neither is the country
+    assert row.country is pyre.db.default, row.country
     # all done
     return
 
