@@ -114,8 +114,10 @@ that refuses `NULL`, because it is `notNull()`, `primary()` or a field of the ke
 declares with `pyre_primaryKey`, that has no default, and whose values the server does not assign,
 is required, whatever the order of the decorations, and a file without it raises
 `pyre.records.exceptions.MissingColumnError` before its first row. A column the file lacks
-otherwise takes its default, which is `None` for a column without one. An empty cell is empty
-text in a column of text, and `None` in every other column.
+otherwise takes its default, which is `None` for a column without one. The cells follow the rule
+of postgres: an empty cell without quotes is `None` in every column, and a quoted empty cell, `""`,
+is empty text. Python 3.12's `csv` reader does not follow this rule, a defect fixed in 3.13, and
+reads both as empty text.
 
 ### Keys, checks and indexes of the whole table
 
