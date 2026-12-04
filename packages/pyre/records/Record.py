@@ -50,7 +50,7 @@ class Record(Dashboard, metaclass=Templater):
     # types
     # exceptions
     from ..constraints.exceptions import ConstraintViolationError
-    from .exceptions import AmbiguousColumnError, MissingColumnError
+    from .exceptions import AmbiguousColumnError
 
     # public data; patched by the metaclass
     pyre_name = None  # the name of the record
@@ -87,12 +87,11 @@ class Record(Dashboard, metaclass=Templater):
     def pyre_selectColumns(cls, headers):
         """
         Find the column of each of my measures among {headers}, the names of the columns of a
-        source in order, and yield its offset, or {None} for an optional measure the source
-        lacks
+        source in order, and yield its offset, or {None} for a measure the source lacks
 
         Each measure matches the columns named after any of its aliases, so a source can name
         its columns differently than my fields are named; a measure that matches more than one
-        column is an error, and so is a required measure that matches none
+        column is an error
         """
         # go through my measures
         for measure in cls.pyre_measures:
@@ -114,16 +113,18 @@ class Record(Dashboard, metaclass=Templater):
                 yield offset
                 # and move on
                 continue
-            # an optional measure that matches none
-            if measure.optional:
-                # takes its default, which the reader supplies
-                yield None
-                # and move on
-                continue
-            # a required measure that matches none has nowhere to read its values from
-            raise cls.MissingColumnError(record=cls, field=measure, headers=headers)
+            # a measure that matches none is not given by the source
+            yield None
         # all done
         return
+
+    @classmethod
+    def pyre_absent(cls, measure):
+        """
+        The value of {measure} in the rows of a source that has no column for it: its default
+        """
+        # the default of the measure
+        return measure.default
 
 
 # end of file

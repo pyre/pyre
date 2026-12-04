@@ -89,23 +89,24 @@ class CSV:
         sources = tuple(zip(layout.pyre_measures, columns))
         # start reading lines from the input source
         for row in reader:
-            # assemble a value for each measure, from its column or its default, and yield them
+            # assemble a value for each measure, from its column or from the layout, and yield them
             yield tuple(
-                self.cell(measure=measure, row=row, column=column) for measure, column in sources
+                self.cell(layout=layout, measure=measure, row=row, column=column)
+                for measure, column in sources
             )
         # all done
         return
 
-    def cell(self, measure, row, column):
+    def cell(self, layout, measure, row, column):
         """
-        Read the value of {measure} from {column} of {row}: a measure without a column takes its
-        default, and every other measure takes what its cell holds, which is {None} for a cell
-        that holds no value
+        Read the value of {measure} of {layout} from {column} of {row}: a measure without a
+        column takes what {layout} says a measure the source does not give holds, and every other
+        measure takes what its cell holds, which is {None} for a cell that holds no value
         """
         # a measure the source has no column for
         if column is None:
-            # takes its default
-            return measure.default
+            # takes what the layout says
+            return layout.pyre_absent(measure=measure)
         # the others take what their cell holds
         return row[column]
 
