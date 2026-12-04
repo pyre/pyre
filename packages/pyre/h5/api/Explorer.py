@@ -19,10 +19,13 @@ from .Dataset import Dataset
 from .Group import Group
 from .File import File
 
-# type aliases
+# type aliases: groups
 H5Group = libh5.Group
+# datasets
 H5DataSet = libh5.DataSet
+# either of them
 type H5Object = H5Group | H5DataSet
+# and the kinds of object a file holds
 H5ObjectType = libh5.ObjectType
 
 

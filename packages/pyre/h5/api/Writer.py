@@ -70,8 +70,9 @@ class Writer:
             raise file._pyre_diagnose()
         # the destination handle
         dst = file._pyre_id
-        # the presented node may mount deep in the hierarchy; create the groups above it
+        # the presented node may mount deep in the hierarchy
         location = data._pyre_location
+        # so create the groups above it
         for part in location.parent.names:
             # reusing an existing group or creating a new one
             dst = dst.get(path=part) if part in dst else dst.create(path=part)
@@ -131,8 +132,9 @@ class Writer:
         """
         Process a dataset
         """
-        # get its layout and declared shape, if any
+        # get its layout
         layout = dataset._pyre_layout
+        # and its declared shape, if any
         shape = getattr(layout, "shape", None)
         # a dataset that names dimensions, in a tree with a shape index, is sized from the
         # resolved dimensions
@@ -172,7 +174,8 @@ class Writer:
             channel = journal.firewall("pyre.h5.api.writer")
             # describe it
             channel.line(f"cannot size the required dataset '{relpath}'")
-            channel.line(f"one of its shape dimensions is unresolved")
+            # and say why
+            channel.line("one of its shape dimensions is unresolved")
             # flush
             channel.log()
             # in case firewalls are not fatal, abandon this dataset
@@ -187,8 +190,9 @@ class Writer:
         else:
             # the dataspace
             space = libh5.DataSpace(shape=extents)
-            # creation and access configuration
+            # the creation configuration
             dcpl = libh5.properties.dcpl()
+            # and the access configuration
             dapl = libh5.properties.dapl()
             # make the dataset
             hid = dst.create(path=name, type=layout.disktype, space=space, dcpl=dcpl, dapl=dapl)
@@ -213,8 +217,9 @@ class Writer:
         else:
             # ask the dataset for its type and shape
             datatype, dataspace, chunk, *_ = dataset._pyre_describe()
-            # creation and access configuration
+            # the creation configuration
             dcpl = libh5.properties.dcpl()
+            # and the access configuration
             dapl = libh5.properties.dapl()
             # honor the chunking strategy, if any
             if chunk:
@@ -239,8 +244,9 @@ class Writer:
         relpath = self._pyre_relpath(location=group._pyre_location, depth=depth)
         # go through the dimensions this group provides
         for dimension in group._pyre_layout._pyre_dimensions():
-            # build the key
+            # get the name of the dimension
             name = dimension._pyre_name
+            # and build its key
             key = f"{relpath}.{name}" if relpath else name
             # attempt to read the node
             try:
@@ -292,8 +298,10 @@ class Writer:
         # if we get this far, the {uri} was malformed; make a channel
         channel = journal.error("pyre.h5.reader")
         # complain
-        channel.line(f"could not open an h5 file")
+        channel.line("could not open an h5 file")
+        # say which
         channel.line(f"with the given uri '{uri}':")
+        # and why
         channel.line(f"the scheme '{scheme}' is not supported")
         # flush
         channel.log()

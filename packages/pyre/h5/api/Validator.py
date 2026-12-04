@@ -87,9 +87,11 @@ class Validator(Reader):
         expected = set(aliases.keys())
         # ask the {location} for the names and types of the group members as recorded on-disk
         actual = set(location._pyre_id.members())
-        # separate them into piles
+        # separate them into piles: the members both know
         common = expected & actual
+        # the ones the file lacks
         missing = expected - actual
+        # and the ones the group does not describe
         extra = actual - expected
         # if there is a discrepancy
         if missing or extra:
@@ -118,6 +120,7 @@ class Validator(Reader):
         """
         Validate {location} against its {dataset} spec
         """
+        # datasets are not validated yet
         raise NotImplementedError("NYI!")
         # all done
         return report

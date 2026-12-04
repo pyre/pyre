@@ -71,6 +71,7 @@ class Object(Location):
         """
         Remove the attribute with the given {name}
         """
+        # ask my handle to do it
         return self._pyre_id.removeAttribute(name=name)
 
     # framework hooks

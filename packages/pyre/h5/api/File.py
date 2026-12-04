@@ -52,9 +52,11 @@ class File(Group):
         """
         Build a human readable representation
         """
-        # get my type info
+        # get my type
         cls = type(self)
+        # its name
         name = cls.__name__
+        # and the module it comes from
         module = cls.__module__
         # easy enough
         return f"file '{self._pyre_uri}', an instance of '{module}.{name}' "
@@ -92,10 +94,13 @@ class File(Group):
         """
         Access the remote dataset {key} in the given S3 {bucket} using the {ROS3} driver
         """
-        # unpack the {credentials}
+        # unpack the {credentials}: the region
         region = credentials["region"]
+        # the access key
         id = credentials["access_key"]
+        # the secret
         secret = credentials["secret_key"]
+        # and the session token
         token = credentials["token"]
         # get the bucket; it sits in the {authority} field, per AWS rules
         bucket = uri.authority

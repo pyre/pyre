@@ -108,7 +108,8 @@ class Reader:
                 # make a channel
                 channel = journal.error("pyre.h5.reader")
                 # complain
-                channel.line(f"this installation of libhdf5 has no ros3 support")
+                channel.line("this installation of libhdf5 has no ros3 support")
+                # and say where
                 channel.line(f"while opening '{uri}'")
                 # flush
                 channel.log()
@@ -118,9 +119,10 @@ class Reader:
             if mode != "r":
                 # make a channel
                 channel = journal.error("pyre.h5.reader")
-                # complain
+                # say where
                 channel.line(f"while opening '{uri}'")
-                channel.line(f"the 'ros3' driver only supports reading")
+                # and complain
+                channel.line("the 'ros3' driver only supports reading")
                 # flush
                 channel.log()
                 # and bail
@@ -131,8 +133,10 @@ class Reader:
         # if we get this far, the {uri} was malformed; make a channel
         channel = journal.error("pyre.h5.reader")
         # complain
-        channel.line(f"could not open an h5 file")
+        channel.line("could not open an h5 file")
+        # say which
         channel.line(f"with the given uri '{uri}':")
+        # and why
         channel.line(f"the scheme '{scheme}' is not supported")
         # flush
         channel.log()
