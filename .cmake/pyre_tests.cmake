@@ -170,6 +170,8 @@ function(pyre_test_python_testcase testfile)
   # register the runtime environment requirements
   set_property(TEST ${testname} PROPERTY ENVIRONMENT
     PYTHONPATH=${PYRE_DEST_FULL_PACKAGES}
+    # with the bytecode cached in the build tree, out of the source tree
+    PYTHONPYCACHEPREFIX=${PROJECT_BINARY_DIR}/pycache
     )
   # launch from the location of the testcase
   set_property(TEST ${testname} PROPERTY
@@ -202,6 +204,8 @@ function(pyre_test_python_testcase_mpi testfile slots)
   # register the runtime environment requirements
   set_property(TEST ${testname} PROPERTY ENVIRONMENT
     PYTHONPATH=${PYRE_DEST_FULL_PACKAGES}
+    # with the bytecode cached in the build tree, out of the source tree
+    PYTHONPYCACHEPREFIX=${PROJECT_BINARY_DIR}/pycache
     )
   # launch from the location of the testcase
   set_property(TEST ${testname} PROPERTY
@@ -231,6 +235,8 @@ function(pyre_test_python_testcase_env testfile env)
   set_property(TEST ${testname} PROPERTY ENVIRONMENT
     ${env}
     PYTHONPATH=${PYRE_DEST_FULL_PACKAGES}
+    # with the bytecode cached in the build tree, out of the source tree
+    PYTHONPYCACHEPREFIX=${PROJECT_BINARY_DIR}/pycache
     )
   # launch from the location of the testcase
   set_property(TEST ${testname} PROPERTY
@@ -269,6 +275,8 @@ function(pyre_test_python_testcase_journal testfile)
     set_property(TEST ${testname}.${flavor} PROPERTY ENVIRONMENT
       JOURNAL_LIBJOURNAL=${switch}
       PYTHONPATH=${PYRE_DEST_FULL_PACKAGES}
+      # with the bytecode cached in the build tree, out of the source tree
+      PYTHONPYCACHEPREFIX=${PROJECT_BINARY_DIR}/pycache
       )
     # launch from the location of the testcase
     set_property(TEST ${testname}.${flavor} PROPERTY
@@ -337,6 +345,8 @@ function(pyre_test_python_testcase_journal_env testfile env)
       ${env}
       JOURNAL_LIBJOURNAL=${switch}
       PYTHONPATH=${PYRE_DEST_FULL_PACKAGES}
+      # with the bytecode cached in the build tree, out of the source tree
+      PYTHONPYCACHEPREFIX=${PROJECT_BINARY_DIR}/pycache
       )
     # launch from the location of the testcase
     set_property(TEST ${testname}.${flavor} PROPERTY
@@ -360,6 +370,8 @@ function(pyre_test_pyre_driver driver case)
   # register the runtime environment requirements
   set_property(TEST ${testname} PROPERTY ENVIRONMENT
     PYTHONPATH=${PYRE_DEST_FULL_PACKAGES}
+    # with the bytecode cached in the build tree, out of the source tree
+    PYTHONPYCACHEPREFIX=${PROJECT_BINARY_DIR}/pycache
     )
 
   # all done
