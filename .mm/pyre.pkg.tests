@@ -143,5 +143,20 @@ pyre.pkg.tests.drivers.exclude += \
 pyre.pkg.tests.drivers.exclude += \
     components/component_forward_reference.py \
 
+# the csv reader of python 3.12 ignores {QUOTE_NOTNULL}, a defect fixed in 3.13, so it cannot
+# tell an empty cell without quotes from a quoted one; the drivers of empty cells run on 3.13 and
+# later, under the python3 that runs every driver
+pyre.pkg.tests.python.minor := ${shell python3 -c "import sys; print(sys.version_info.minor)"}
+# the drivers of empty cells
+pyre.pkg.tests.csv.empty := \
+    records/csv_read_empty_cells.py \
+    records/csv_read_quoted_empty.py \
+    db/csv_empty_cells.py \
+    db/csv_quoted_empty.py \
+
+# are skipped on 3.12
+pyre.pkg.tests.drivers.exclude += \
+    ${if ${filter 12,$(pyre.pkg.tests.python.minor)},$(pyre.pkg.tests.csv.empty),} \
+
 
 # end of file
