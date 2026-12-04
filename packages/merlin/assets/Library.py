@@ -30,15 +30,19 @@ class Library(
     name = merlin.properties.str()
     name.doc = "the name of the library; used as a seed to name its various assets"
 
+    # where the sources live
     root = merlin.properties.path()
     root.doc = "the path to the library source relative to the root of the repository"
 
+    # the scope of the headers
     scope = merlin.properties.path()
     scope.doc = "place my headers within the scope of a larger project"
 
+    # the headers that give access to the others
     gateway = merlin.properties.paths()
     gateway.doc = "the name of the top level header that provides access to the other headers"
 
+    # and the settings of each language
     languages = merlin.protocols.languages.table()
     languages.doc = "language specific configuration"
 
@@ -110,8 +114,9 @@ class Library(
             # just leave it alone
             return asset
 
-        # get its configuration
+        # get its language
         language = asset.language
+        # and its category
         category = asset.category
         # if it already knows its language
         if language is not None:
