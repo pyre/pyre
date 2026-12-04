@@ -69,12 +69,18 @@ class CSV:
         """
         Read the values of the measures of {layout} from the csv formatted {stream}, one tuple
         per row, after a first row of headers that name the columns
+
+        Unless {kwds} asks for another quoting rule, the cells follow the rule of postgres: an
+        empty cell without quotes holds no value, and a quoted empty cell holds empty text
         """
         # access the package
         import csv
 
+        # tell the empty cells that hold no value from the ones that hold empty text, unless
+        # the caller asks for another rule
+        options = {"quoting": csv.QUOTE_NOTNULL, **kwds}
         # build a reader
-        reader = csv.reader(stream, **kwds)
+        reader = csv.reader(stream, **options)
         # get the headers
         headers = next(reader)
         # find the column of each measure of the layout, if the source has one
@@ -93,20 +99,15 @@ class CSV:
     def cell(self, measure, row, column):
         """
         Read the value of {measure} from {column} of {row}: a measure without a column takes its
-        default, and an empty cell is the value its type gives empty text
+        default, and every other measure takes what its cell holds, which is {None} for a cell
+        that holds no value
         """
         # a measure the source has no column for
         if column is None:
             # takes its default
             return measure.default
-        # get the text of the cell
-        text = row[column]
-        # an empty cell
-        if text == "":
-            # holds what its type makes of nothing
-            return measure.empty()
-        # the others hold their text
-        return text
+        # the others take what their cell holds
+        return row[column]
 
     def write(self, sheet, uri=None, stream=None, **kwds):
         """
