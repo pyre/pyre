@@ -20,6 +20,7 @@ tests.pyre.pkg.db.folder_array_select.clean := folder_array_select
 tests.pyre.pkg.db.folder_array_text.clean := folder_array_text
 tests.pyre.pkg.db.folder_create.clean := folder_create
 tests.pyre.pkg.db.folder_create_exists.clean := folder_create_exists
+tests.pyre.pkg.db.folder_foreign_unkeyed_refused.clean := folder_foreign_unkeyed_refused
 tests.pyre.pkg.db.folder_generated_missing.clean := folder_generated_missing
 tests.pyre.pkg.db.folder_load_text.clean := folder_load_text
 tests.pyre.pkg.db.folder_mixin_refused.clean := folder_mixin_refused
