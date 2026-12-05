@@ -42,8 +42,8 @@ def test():
     server = pyre.db.server()
     # generate the statement that makes the table
     statement = "\n".join(server.sql.createTable(Office))
-    # the field refers to the table
-    assert "REFERENCES cities" in statement, statement
+    # the field refers to the key of the table, by name
+    assert "REFERENCES cities (id)" in statement, statement
     # all done
     return
 
