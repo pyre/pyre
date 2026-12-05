@@ -20,7 +20,6 @@ def test():
     # externals
     import datetime
     import decimal
-    import shutil
     import uuid
 
     # access the package
@@ -57,8 +56,6 @@ def test():
 
     # the folder, named after this driver and kept for inspection
     folder = "folder_load_text"
-    # starts out missing
-    shutil.rmtree(folder, ignore_errors=True)
     # attach a server to it
     db = pyre.db.folder(name="folder_load_text", path=folder).attach()
     # make the table
