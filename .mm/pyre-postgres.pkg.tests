@@ -29,4 +29,10 @@ tests.postgres.pkg.folder_text.clean := folder_text
 tests.postgres.pkg.reproduce_folder.clean := reproduce_folder
 
 
+# the following expect to find no products of theirs, so what an earlier run left is cleaned
+# before they run
+tests.postgres.pkg.folder_text.pre := tests.postgres.pkg.folder_text.clean
+tests.postgres.pkg.reproduce_folder.pre := tests.postgres.pkg.reproduce_folder.clean
+
+
 # end of file
