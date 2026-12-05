@@ -78,6 +78,57 @@ class Measure(records.measure):
         # and return
         return self
 
+    def onDelete(self, action):
+        """
+        Set the {action} the server takes when the row i refer to is deleted; see
+        {pyre.db.actions} for the choices
+        """
+        # a column that refers to another table
+        if self._foreign is not None:
+            # records it with its reference
+            self._foreign.delete = action
+        # the others
+        else:
+            # have nothing to act on
+            self._pyre_unreferenced(marker="onDelete")
+        # and return
+        return self
+
+    def onUpdate(self, action):
+        """
+        Set the {action} the server takes when the row i refer to changes its key; see
+        {pyre.db.actions} for the choices
+        """
+        # a column that refers to another table
+        if self._foreign is not None:
+            # records it with its reference
+            self._foreign.update = action
+        # the others
+        else:
+            # have nothing to act on
+            self._pyre_unreferenced(marker="onUpdate")
+        # and return
+        return self
+
+    # implementation details
+    def _pyre_unreferenced(self, marker):
+        """
+        Report a {marker} of the actions of a reference on a column that refers to no table; past
+        the report, the action is dropped
+        """
+        # get the journal
+        import journal
+
+        # make a channel
+        channel = journal.firewall("pyre.db")
+        # and complain
+        channel.log(
+            f"'{marker}' sets an action of a reference, and the column it marks refers to no "
+            f"table; mark it with 'references' first"
+        )
+        # all done
+        return
+
     # the base class of the local mixins
     class measure:
         """

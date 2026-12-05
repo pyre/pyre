@@ -36,6 +36,20 @@ class ForeignKey:
         # my reference knows
         return self.reference.table
 
+    def targets(self):
+        """
+        Build the references to the fields i refer to: the one i name, or those of the primary
+        key of my table, as it stands when i am asked
+        """
+        # a reference that names its field
+        if self.reference.field is not None:
+            # refers to it alone
+            return (self.reference,)
+        # the others refer to the primary key of their table
+        table = self.reference.table
+        # field by field, in order
+        return tuple(self.fieldReference(table=table, field=field) for field in table.pyre_key())
+
     # meta methods
     def __init__(self, key=None, onDelete=None, onUpdate=None, **kwds):
         # chain up

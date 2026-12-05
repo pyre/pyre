@@ -103,6 +103,8 @@ class Server(base.Server, family="pyre.db.servers.folder"):
         """
         # only a table with an id lands on the database
         table.pyre_landing(action="made")
+        # and only with references to the keys of other tables
+        table.pyre_verifyReferences()
         # the file of the table
         file = self._file(table=table)
         # a table that is there already

@@ -85,18 +85,25 @@ class Table(records.record, metaclass=Schemer):
     @classmethod
     def pyre_foreignKey(cls, field, foreign, name=None, onDelete=None, onUpdate=None):
         """
-        Mark {field} as a reference to {foreign}: each is a reference to a field, or a tuple of
-        them, of equal length, and the foreign ones are all of one table, whose primary key or
-        one of whose unique groups they are; the constraint goes by {name} when it is given one,
-        and {onDelete} and {onUpdate} are the actions taken when the rows it refers to go away or
-        change their keys
+        Mark {field} as a reference to {foreign}: {field} is a reference to one of my fields, or
+        a tuple of them, and {foreign} is a reference to a field of another table, a tuple of
+        them in the same order, or a table, which stands for its primary key; the fields referred
+        to are the primary key of their table or one of its unique groups; the constraint goes by
+        {name} when it is given one, and {onDelete} and {onUpdate} are the actions taken when the
+        rows it refers to go away or change their keys
+
+        The reference is checked when i am made, by which time every table has declared its keys
         """
         # my fields that refer to the other table, in order
         fields = cls._pyre_fieldReferences(field)
-        # and the fields of the other table they refer to, in the same order
-        targets = cls._pyre_fieldReferences(foreign)
-        # make sure the reference is one a database can hold
-        cls._pyre_checkReference(fields=fields, targets=targets)
+        # a table stands for its primary key, which is looked up when the reference is used
+        if isinstance(foreign, Schemer):
+            # so keep it as it is
+            targets = foreign
+        # the others name the fields of the other table
+        else:
+            # in the same order as mine
+            targets = cls._pyre_fieldReferences(foreign)
         # add an entry to the foreign key list, along with its name and its actions
         cls._pyre_foreignKeys.append((fields, targets, name, onDelete, onUpdate))
         # and return
@@ -184,6 +191,59 @@ class Table(records.record, metaclass=Schemer):
             for index in cls._pyre_indexes
         )
 
+    @classmethod
+    def pyre_foreignKeys(cls):
+        """
+        Generate the references {pyre_foreignKey} declared for me, each as my fields, the table
+        they refer to, the fields of that table, its name and its actions; a reference to a table
+        refers to its primary key as it stands when i am asked
+        """
+        # go through the declarations
+        for fields, foreign, name, onDelete, onUpdate in cls._pyre_foreignKeys:
+            # a reference to a table
+            if isinstance(foreign, Schemer):
+                # refers to its primary key, field by field
+                targets = tuple(
+                    FieldReference(table=foreign, field=field) for field in foreign.pyre_key()
+                )
+                # and hand it over
+                yield fields, foreign, targets, name, onDelete, onUpdate
+                # and move on
+                continue
+            # the others refer to the table of their first field
+            yield fields, foreign[0].table, foreign, name, onDelete, onUpdate
+        # all done
+        return
+
+    @classmethod
+    def pyre_verifyReferences(cls):
+        """
+        Report each of my references that a database cannot hold, those of my columns and those
+        {pyre_foreignKey} declared; a statement that makes me asks, once every table has declared
+        its keys, and past the reports the references are kept as they were declared, and the
+        server refuses them
+        """
+        # go through the columns that refer to other tables
+        for column in cls.pyre_fields:
+            # get the reference
+            foreign = column._foreign
+            # a column without one
+            if foreign is None:
+                # has nothing to check
+                continue
+            # the others refer with themselves to the fields their reference names
+            cls._pyre_verifyReference(
+                names=(column.name,), table=foreign.table, targets=foreign.targets()
+            )
+        # and the references declared for the whole table
+        for fields, table, targets, *_ in cls.pyre_foreignKeys():
+            # refer with their fields to the ones they name
+            cls._pyre_verifyReference(
+                names=tuple(field.field.name for field in fields), table=table, targets=targets
+            )
+        # all done
+        return cls
+
     # what i depend on
     @classmethod
     def pyre_referencedTables(cls):
@@ -194,7 +254,7 @@ class Table(records.record, metaclass=Schemer):
         # the tables my columns refer to
         columns = (field._foreign.table for field in cls.pyre_fields if field._foreign)
         # and the ones my own declarations refer to
-        declared = (target.table for _, targets, *_ in cls._pyre_foreignKeys for target in targets)
+        declared = (table for _, table, *_ in cls.pyre_foreignKeys())
         # the tables, in order, once each
         tables = {}
         # go through both
@@ -236,55 +296,67 @@ class Table(records.record, metaclass=Schemer):
         return tuple(specification)
 
     @classmethod
-    def _pyre_checkReference(cls, fields, targets):
+    def _pyre_verifyReference(cls, names, table, targets):
         """
-        Report a reference of my {fields} to {targets} that a database cannot hold: one whose
-        sides differ in length, one to the fields of several tables, and one to fields that do
-        not tell the rows of their table apart; past the reports, the reference is kept as it was
-        declared, and the server refuses it
+        Report a reference of my fields, named by {names}, to {targets}, the fields of {table},
+        that a database cannot hold: one to a table without a primary key, one whose sides differ
+        in length, one to the fields of several tables, and one to fields that do not tell the
+        rows of their table apart
         """
         # get the journal
         import journal
 
         # the names of my fields
-        names = ", ".join(repr(field.field.name) for field in fields)
+        mine = ", ".join(repr(name) for name in names)
         # and those of the fields they refer to
         others = ", ".join(repr(target.field.name) for target in targets)
         # the tables of the fields referred to
         tables = {target.table: None for target in targets}
-        # sides of different lengths
-        if len(fields) != len(targets):
+        # a reference to a table without a key
+        if not targets:
             # make a channel
             channel = journal.firewall("pyre.db")
             # and complain
             channel.log(
-                f"table {cls.pyre_name!r} refers with {len(fields)} fields, {names}, to "
-                f"{len(targets)}, {others}"
+                f"table {cls.pyre_name!r} refers with {mine} to table {table.pyre_name!r}, "
+                f"which has no primary key"
             )
+            # and move on, since there is nothing else to check
+            return
+        # sides of different lengths
+        if len(names) != len(targets):
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain
+            channel.log(
+                f"table {cls.pyre_name!r} refers with {mine} to {others} of table "
+                f"{table.pyre_name!r}; a reference pairs each of its fields with one field of "
+                f"the table it refers to"
+            )
+            # and move on, since the sides do not pair up
+            return
         # fields of several tables
         if len(tables) > 1:
             # make a channel
             channel = journal.firewall("pyre.db")
             # and complain
             channel.log(
-                f"table {cls.pyre_name!r} refers with {names} to the fields of the tables "
-                f"{', '.join(repr(table.pyre_name) for table in tables)}; a reference is to one "
+                f"table {cls.pyre_name!r} refers with {mine} to the fields of the tables "
+                f"{', '.join(repr(each.pyre_name) for each in tables)}; a reference is to one "
                 f"table"
             )
-        # fields of one table
-        if len(tables) == 1:
-            # get it
-            (table,) = tables
-            # fields that do not tell its rows apart
-            if not table.pyre_identifies(fields=(target.field for target in targets)):
-                # make a channel
-                channel = journal.firewall("pyre.db")
-                # and complain
-                channel.log(
-                    f"table {cls.pyre_name!r} refers with {names} to {others} of table "
-                    f"{table.pyre_name!r}, which are neither its primary key nor one of its "
-                    f"unique groups"
-                )
+            # and move on, since no one table holds the fields
+            return
+        # fields that do not tell the rows of their table apart
+        if not table.pyre_identifies(fields=(target.field for target in targets)):
+            # make a channel
+            channel = journal.firewall("pyre.db")
+            # and complain
+            channel.log(
+                f"table {cls.pyre_name!r} refers with {mine} to {others} of table "
+                f"{table.pyre_name!r}, which are neither its primary key nor one of its "
+                f"unique groups"
+            )
         # all done
         return
 
