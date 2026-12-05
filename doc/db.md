@@ -283,9 +283,29 @@ class Spread(pyre.db.query, weather=Weather):
 
 - A query reads the tables it names as keywords, and only those: a field or a clause that uses a
   field of another table fires a firewall on `pyre.db` when the statement is written, naming the
-  table; past it, the statement is written as it is, and the server refuses it. Naming a table
-  under its own name, as in `class Prices(pyre.db.query, items=Item)`, lets the query use
-  `Item.price` directly.
+  table; past it, the statement is written as it is, and the server decides what the name refers
+  to, refusing the statement when it names no such table. Naming a table under its own name, as
+  in `class Prices(pyre.db.query, items=Item)`, lets the query use `Item.price` directly. A table
+  is the query's under the alias the query gives it; the alias of the same name that another
+  query gives to another table is not.
+- The aliases of a query are attributes of its class, `Spread.weather`. A query derived from
+  another reads the tables of its base along with its own, and uses the aliases of its base by
+  name. A query nested in another through `isIn` may also use the tables of the queries around
+  it, through their aliases, which makes it a correlated subquery:
+
+  ```python
+  class Named(pyre.db.query, granule=Granule):
+      name = granule.name
+
+  # the products of the kind of the granule in the query around it
+  class Matching(pyre.db.query, product=Product):
+      id = product.id
+      where = product.kind == Named.granule.kind
+
+  # the granules whose product is of their kind
+  class Consistent(Named):
+      where = pyre.db.isIn(granule.product, Matching)
+  ```
 - A derived field is computed by the database, and its column is read back as it is, except for
   a comparison, `==`, `!=`, `<`, `<=`, `>` and `>=`, and the conjunction `&` and disjunction `|`
   of predicates, whose outcome is read back as a truth on every server, although sqlite sends it
