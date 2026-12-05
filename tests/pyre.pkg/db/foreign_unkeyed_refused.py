@@ -8,13 +8,13 @@
 
 """
 Check that a foreign key to fields that do not tell the rows of their table apart fires a
-firewall
+firewall when the table is made
 """
 
 
 def test():
     """
-    Declare a reference to part of a key, and check it is refused
+    Declare a reference to part of a key, and check that making the table refuses it
     """
     # access the package
     import pyre.db
@@ -50,18 +50,22 @@ def test():
     # the refusal is expected, so its report goes nowhere
     journal.firewall("pyre.db").device = journal.trash()
 
+    # declare a reference to the product alone, which is only part of the key
+    Order.pyre_foreignKey(field=Order.product, foreign=Offer.product)
+    # make a mill that speaks standard SQL
+    mill = pyre.db.backends.standard.mill(name="foreign")
     # attempt to
     try:
-        # declare a reference to the product alone, which is only part of the key
-        Order.pyre_foreignKey(field=Order.product, foreign=Offer.product)
+        # build the statement that makes the table
+        tuple(mill.createTable(table=Order))
     # which must fail
     except journal.FirewallError as error:
         # with a report that names the table
         assert "of table 'offers'" in "\n".join(error.page), error.page
     # if it doesn't
     else:
-        # the declaration was accepted
-        assert False, "the declaration was accepted"
+        # the table was made
+        assert False, "the table was made"
     # all done
     return
 
