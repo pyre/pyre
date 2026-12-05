@@ -12,10 +12,42 @@ from .Measure import Measure
 # declaration
 class Reference(Measure):
     """
-    Representation of foreign keys
+    A column that holds the values of a field of another table, its referent, whose type it takes
     """
 
     # interface
+    @property
+    def referent(self):
+        """
+        The field whose values i hold: the one my key names, or the primary key of the table it
+        names, found when i am asked, so the key may be declared after me
+        """
+        # the fields i refer to
+        targets = self._foreign.targets()
+        # one of them
+        if len(targets) == 1:
+            # is my referent
+            return targets[0].field
+        # the others leave me without a type; the table i refer to
+        table = self._foreign.table
+        # what is wrong
+        complaint = (
+            f"column {self.name!r} refers to table {table.pyre_name!r}, whose primary key is "
+            f"made of {len(targets)} fields; a column holds the values of one field"
+        )
+        # get the journal
+        import journal
+
+        # make a channel
+        channel = journal.firewall("pyre.db")
+        # and complain
+        channel.log(complaint)
+        # get the exceptions
+        from .. import exceptions
+
+        # past the complaint, i have no type, so whatever needs one is refused
+        raise exceptions.InterfaceError(diagnostic=complaint)
+
     def coerce(self, value, **kwds):
         """
         Convert {value} into the type of my referent, whose values i hold
@@ -31,49 +63,12 @@ class Reference(Measure):
         # my referent knows
         return self.referent._pyre_identify(authority=authority, **kwds)
 
-    # markers
-    def onDelete(self, action):
-        """
-        Set the action to perform when the target record is deleted. See {pyre.db.actions} for
-        details
-        """
-        # mark
-        self._foreign.delete = action
-        # enable chaining
-        return self
-
-    def onUpdate(self, action):
-        """
-        Set the action to perform when the target record is updated. See {pyre.db.actions} for
-        details
-        """
-        # mark
-        self._foreign.update = action
-        # enable chaining
-        return self
-
     # meta-methods
     def __init__(self, key=None, onDelete=None, onUpdate=None, **kwds):
         # chain up with the settings i share with every column
         super().__init__(**kwds)
-
-        # set up my foreign key with the rest
+        # and set up my foreign key: what i refer to, and the actions on its changes
         self._foreign = self.foreign(key=key, onDelete=onDelete, onUpdate=onUpdate)
-
-        # get the field reference recorded by the foreign key
-        reference = self._foreign.reference
-        # if the reference mentions a field explicitly
-        if reference.field is not None:
-            # save it
-            field = reference.field
-        # otherwise, it refers to the primary key of its table
-        else:
-            # which i cannot follow
-            raise NotImplementedError("NYI!")
-
-        # store my referent
-        self.referent = field
-
         # all done
         return
 

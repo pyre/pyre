@@ -916,6 +916,8 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         """
         # only a table with an id lands on the database
         table.pyre_landing(action="made")
+        # and only with references to the keys of other tables
+        table.pyre_verifyReferences()
         # every statement starts at the margin
         self.margin()
         # if the table has no fields
@@ -1028,16 +1030,20 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
                 rule=f"UNIQUE ({','.join(self.identifier(field.name) for field in fields)})",
             )
         # each reference to a table, this one among them
-        for fields, targets, name, onDelete, onUpdate in table._pyre_foreignKeys:
+        for fields, referred, targets, name, onDelete, onUpdate in table.pyre_foreignKeys():
             # a reference to the table itself, when it is to be added later
-            if any(target.table is table for target in targets) and not selfReferences:
+            if referred is table and not selfReferences:
                 # is left for then
                 continue
             # the others name the fields, the table, the fields of the other table, and the actions
             yield self._constraint(
                 name=name,
                 rule=self._foreignKey(
-                    fields=fields, targets=targets, onDelete=onDelete, onUpdate=onUpdate
+                    fields=fields,
+                    table=referred,
+                    targets=targets,
+                    onDelete=onDelete,
+                    onUpdate=onUpdate,
                 ),
             )
         # and each check
@@ -1060,14 +1066,14 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # declared them already
             return
         # go through the references of the table
-        for fields, targets, name, onDelete, onUpdate in table._pyre_foreignKeys:
+        for fields, referred, targets, name, onDelete, onUpdate in table.pyre_foreignKeys():
             # the ones to other tables were declared with it
-            if not any(target.table is table for target in targets):
+            if referred is not table:
                 # so move on
                 continue
             # the rule of the reference
             rule = self._foreignKey(
-                fields=fields, targets=targets, onDelete=onDelete, onUpdate=onUpdate
+                fields=fields, table=referred, targets=targets, onDelete=onDelete, onUpdate=onUpdate
             )
             # every statement starts at the margin
             self.margin()
@@ -1775,19 +1781,15 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         # the others are declared by name
         return f"CONSTRAINT {self.identifier(name)} {rule}"
 
-    def _foreignKey(self, fields, targets, onDelete=None, onUpdate=None):
+    def _foreignKey(self, fields, table, targets, onDelete=None, onUpdate=None):
         """
-        Build the rule of the reference of {fields} to {targets}, the fields of another table in
-        the same order, with the actions {onUpdate} and {onDelete} when they are given
+        Build the rule of the reference of {fields} to {targets}, the fields of {table} in the
+        same order, with the actions {onUpdate} and {onDelete} when they are given
         """
         # the fields that refer
         names = ", ".join(self.identifier(field.field.name) for field in fields)
-        # the table they refer to, which is that of the first of its fields
-        table = self.identifier(targets[0].table.pyre_name)
-        # and its fields
-        others = ", ".join(self.identifier(target.field.name) for target in targets)
-        # name them all
-        rule = f"FOREIGN KEY ({names}) REFERENCES {table} ({others})"
+        # name them, and the ones they refer to
+        rule = f"FOREIGN KEY ({names}) {self._references(table=table, targets=targets)}"
         # an action for the change of a key
         if onUpdate is not None:
             # comes first
@@ -1798,6 +1800,20 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             rule += f" ON DELETE {onDelete}"
         # hand the rule over
         return rule
+
+    def _references(self, table, targets):
+        """
+        Build the clause that names {table} and {targets}, the fields of it that a reference
+        refers to; a table without a key, which was reported when it was checked, is named alone
+        """
+        # the table
+        clause = f"REFERENCES {self.identifier(table.pyre_name)}"
+        # with no fields to name
+        if not targets:
+            # is the whole clause
+            return clause
+        # the others name their fields, in order
+        return clause + f" ({', '.join(self.identifier(target.field.name) for target in targets)})"
 
     def _index(self, table, name):
         """
@@ -2035,24 +2051,13 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         """
         Build a declaration for a foreign key
         """
-        # the table being referenced
-        table = foreign.reference.table
-        # and its field, if any
-        field = foreign.reference.field
-
         # the reference line gets the comma, unless actions follow
         separator = "," if comma and not (foreign.update or foreign.delete) else ""
-        # if the reference names no field, it is to the primary key of the table
-        if field is None:
-            # so name only the table
-            yield self.place(f"REFERENCES {self.identifier(table.pyre_name)}{separator}")
-        # otherwise
-        else:
-            # name the table and the field
-            yield self.place(
-                f"REFERENCES {self.identifier(table.pyre_name)}"
-                f" ({self.identifier(field.name)}){separator}"
-            )
+        # name the table and the fields referred to, its primary key when the reference names
+        # only the table
+        yield self.place(
+            self._references(table=foreign.table, targets=foreign.targets()) + separator
+        )
 
         # if there is nothing further to do
         if foreign.update is None and foreign.delete is None:
