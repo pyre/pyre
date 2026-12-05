@@ -11,6 +11,9 @@ from ... import descriptors
 # the expressions whose values only the server decides
 from .ServerSide import ServerSide
 
+# the metaclass of queries, whose rows may supply the values of a test of membership
+from .Selector import Selector
+
 
 # unary expressions
 class UnaryPostfix(ServerSide, descriptors.stem.operator):
@@ -155,8 +158,14 @@ class IsIn(ServerSide, descriptors.stem.operator):
         # chain up, with the field as my one operand, and the refusal to decide it in python as
         # my evaluator
         super().__init__(evaluator=self.evaluate, operands=(field,), **kwds)
-        # save the values, as they were given
-        self.values = values
+        # a query supplies its values when the statement runs
+        if isinstance(values, Selector):
+            # so keep it as it is
+            self.values = values
+        # the others are read once, so that a generator gives its values to every rendering of me
+        else:
+            # and kept in order
+            self.values = tuple(values)
         # all done
         return
 

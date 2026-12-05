@@ -1707,8 +1707,8 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         if isinstance(node.values, self.selector):
             # come from its selection
             return f"{field} IN ({self._subquery(query=node.values, parameters=parameters)})"
-        # the others are a list
-        values = tuple(node.values)
+        # the others are a tuple of values
+        values = node.values
         # no field holds one of no values, and the language has no empty list to say it with
         if not values:
             # so say what it means
