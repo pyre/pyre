@@ -7,13 +7,13 @@
 
 
 """
-Check that a foreign key whose sides differ in length fires a firewall
+Check that a foreign key whose sides differ in length fires a firewall when its table is made
 """
 
 
 def test():
     """
-    Declare a reference of two fields to one, and check it is refused
+    Declare a reference of two fields to one, and check that making the table refuses it
     """
     # access the package
     import pyre.db
@@ -49,18 +49,22 @@ def test():
     # the refusal is expected, so its report goes nowhere
     journal.firewall("pyre.db").device = journal.trash()
 
+    # declare a reference of two fields to one
+    Order.pyre_foreignKey(field=(Order.product, Order.supplier), foreign=Offer.product)
+    # make a mill that speaks standard SQL
+    mill = pyre.db.backends.standard.mill(name="foreign")
     # attempt to
     try:
-        # declare a reference of two fields to one
-        Order.pyre_foreignKey(field=(Order.product, Order.supplier), foreign=Offer.product)
+        # build the statement that makes the table
+        tuple(mill.createTable(table=Order))
     # which must fail
     except journal.FirewallError as error:
-        # with a report that counts the fields
-        assert "with 2 fields" in "\n".join(error.page), error.page
+        # with a report that says the sides do not pair up
+        assert "pairs each of its fields" in "\n".join(error.page), error.page
     # if it doesn't
     else:
-        # the declaration was accepted
-        assert False, "the declaration was accepted"
+        # the table was made
+        assert False, "the table was made"
     # all done
     return
 
