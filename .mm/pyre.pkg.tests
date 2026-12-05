@@ -78,6 +78,24 @@ tests.pyre.pkg.envi.offset.clean := \
     envi_offset_test_0.dat envi_offset_test_0.hdr envi_offset_test_1.dat envi_offset_test_1.hdr
 
 
+# the following expect to find no products of theirs, so what an earlier run left is cleaned
+# before they run
+tests.pyre.pkg.db.folder_array_select.pre := tests.pyre.pkg.db.folder_array_select.clean
+tests.pyre.pkg.db.folder_array_text.pre := tests.pyre.pkg.db.folder_array_text.clean
+tests.pyre.pkg.db.folder_create.pre := tests.pyre.pkg.db.folder_create.clean
+tests.pyre.pkg.db.folder_create_exists.pre := tests.pyre.pkg.db.folder_create_exists.clean
+tests.pyre.pkg.db.folder_generated_missing.pre := tests.pyre.pkg.db.folder_generated_missing.clean
+tests.pyre.pkg.db.folder_load_text.pre := tests.pyre.pkg.db.folder_load_text.clean
+tests.pyre.pkg.db.folder_query_refused.pre := tests.pyre.pkg.db.folder_query_refused.clean
+tests.pyre.pkg.db.folder_reproduce.pre := tests.pyre.pkg.db.folder_reproduce.clean
+tests.pyre.pkg.db.folder_reproduce_self.pre := tests.pyre.pkg.db.folder_reproduce_self.clean
+tests.pyre.pkg.db.folder_rollback.pre := tests.pyre.pkg.db.folder_rollback.clean
+tests.pyre.pkg.db.folder_select.pre := tests.pyre.pkg.db.folder_select.clean
+tests.pyre.pkg.db.folder_select_escapes.pre := tests.pyre.pkg.db.folder_select_escapes.clean
+tests.pyre.pkg.db.folder_statements_refused.pre := tests.pyre.pkg.db.folder_statements_refused.clean
+tests.pyre.pkg.db.sqlite_commit.pre := tests.pyre.pkg.db.sqlite_commit.clean
+
+
 # the {filesystem.local-make} test modifies the current directory, which creates race
 # conditions with all tests that run discovery on it; it's best to make sure it runs after them
 tests.pyre.pkg.filesystem.local_make.pre := \
