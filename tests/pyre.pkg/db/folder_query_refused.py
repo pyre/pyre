@@ -15,9 +15,6 @@ def test():
     """
     Ask a folder server for a query of a table, and for a table with a bound
     """
-    # externals
-    import shutil
-
     # access the package
     import pyre.db
 
@@ -41,8 +38,6 @@ def test():
 
     # the folder, named after this driver and kept for inspection
     folder = "folder_query_refused"
-    # starts out missing
-    shutil.rmtree(folder, ignore_errors=True)
     # attach a server to it
     db = pyre.db.folder(name="folder_query_refused", path=folder).attach()
     # make the table

@@ -15,9 +15,6 @@ def test():
     """
     Insert a row in a transaction, detach, attach again, and look for it
     """
-    # support
-    import os
-
     # access the package
     import pyre.db
 
@@ -32,10 +29,6 @@ def test():
 
     # the database file, named after this driver and kept for inspection
     path = "sqlite_commit.db"
-    # start from scratch
-    if os.path.exists(path):
-        # by removing what an earlier run left
-        os.remove(path)
     # connect
     db = pyre.db.sqlite(name="commit", database=path).attach()
     # in a transaction

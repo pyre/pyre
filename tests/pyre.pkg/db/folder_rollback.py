@@ -18,7 +18,6 @@ def test():
     """
     # externals
     import os
-    import shutil
 
     # access the package
     import pyre.db
@@ -49,8 +48,6 @@ def test():
 
     # the folder, named after this driver and kept for inspection
     folder = "folder_rollback"
-    # starts out missing
-    shutil.rmtree(folder, ignore_errors=True)
     # attach a server to it
     db = pyre.db.folder(name="folder_rollback", path=folder).attach()
     # make the table of granules

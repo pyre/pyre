@@ -19,7 +19,6 @@ def test():
     # externals
     import datetime
     import decimal
-    import shutil
 
     # access the package
     import pyre.db
@@ -67,8 +66,6 @@ def test():
 
     # the folder, named after this driver and kept for inspection
     folder = "reproduce_folder"
-    # starts out missing
-    shutil.rmtree(folder, ignore_errors=True)
     # reproduce the table into it
     pyre.db.folder(name="reproduce_folder_writer", path=folder).attach().reproduce(
         source=source, tables=(Reading,)

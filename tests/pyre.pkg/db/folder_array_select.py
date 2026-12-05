@@ -18,7 +18,6 @@ def test():
     """
     # externals
     import datetime
-    import shutil
 
     # access the package
     import pyre.db
@@ -71,8 +70,6 @@ def test():
 
     # the folder, named after this driver and kept for inspection
     folder = "folder_array_select"
-    # starts out missing
-    shutil.rmtree(folder, ignore_errors=True)
     # attach a server to it
     db = pyre.db.folder(name="folder_array_select", path=folder).attach()
     # make the table

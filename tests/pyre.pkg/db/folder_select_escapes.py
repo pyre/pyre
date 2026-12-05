@@ -16,9 +16,6 @@ def test():
     """
     Write the file of a table by hand, with every escape, and select its rows
     """
-    # externals
-    import shutil
-
     # access the package
     import pyre.db
 
@@ -35,8 +32,6 @@ def test():
 
     # the folder, named after this driver and kept for inspection
     folder = "folder_select_escapes"
-    # starts out missing
-    shutil.rmtree(folder, ignore_errors=True)
     # attach a server to it
     db = pyre.db.folder(name="folder_select_escapes", path=folder).attach()
     # make the table

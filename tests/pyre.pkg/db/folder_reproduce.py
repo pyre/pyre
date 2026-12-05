@@ -16,9 +16,6 @@ def test():
     """
     Reproduce a sqlite database into a folder, then the folder into another sqlite database
     """
-    # externals
-    import shutil
-
     # access the package
     import pyre.db
 
@@ -59,8 +56,6 @@ def test():
 
     # the folder, named after this driver and kept for inspection
     folder = "folder_reproduce"
-    # starts out missing
-    shutil.rmtree(folder, ignore_errors=True)
     # reproduce the tables into it
     pyre.db.folder(name="folder_reproduce", path=folder).attach().reproduce(
         source=source, tables=(Granule, Mission)
