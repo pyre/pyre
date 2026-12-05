@@ -150,11 +150,12 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         # all done
         return
 
-    def _selection(self, query, paging, parameters=None):
+    def _selection(self, query, paging, parameters=None, enclosing=()):
         """
         Generate the lines of the selection described by {query}, followed by the clauses in
         {paging}, without the terminator of the statement; its values go to {parameters}, when
-        it is given
+        it is given, and its expressions may name the tables of the queries in {enclosing}, the
+        ones it is nested in
         """
         # if the query is a table specification
         if isinstance(query, self.schemer):
@@ -225,7 +226,9 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # the tables its fields come from
             reading = self._read(
                 column=entry,
-                text=self.expression(root=entry, context=query, parameters=parameters),
+                text=self.expression(
+                    root=entry, context=query, enclosing=enclosing, parameters=parameters
+                ),
             )
             # and render it
             yield self.place(f"{reading} AS {self.identifier(entry.name)}{comma}")
@@ -260,7 +263,9 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # the reference to the table
             reference = self._tableReference(query=query, name=join.table.pyre_name)
             # the predicate its rows must satisfy
-            predicate = self.expression(root=join.on, context=query, parameters=parameters)
+            predicate = self.expression(
+                root=join.on, context=query, enclosing=enclosing, parameters=parameters
+            )
             # put it all together
             yield self.place(f"{join.keyword} {reference} ON ({predicate})")
 
@@ -285,7 +290,7 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # push in
             self.indent()
             # and render its body
-            yield self.place(renderer(query=query, parameters=parameters))
+            yield self.place(renderer(query=query, parameters=parameters, enclosing=enclosing))
 
         # back out to the level of the clauses
         self.outdent()
@@ -640,10 +645,11 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         # all done
         return
 
-    def _subquery(self, query, parameters=None):
+    def _subquery(self, query, parameters=None, enclosing=()):
         """
         Render the selection of {query}, a query of one column, on a single line, to stand for a
-        list of values; its values go to {parameters}, when it is given
+        list of values; its values go to {parameters}, when it is given, and its expressions may
+        name the tables of the queries in {enclosing}, the ones it is nested in
         """
         # a query of several columns
         if len(query.pyre_fields) != 1:
@@ -659,7 +665,7 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
                 " so it cannot stand for a list of values"
             )
         # render its selection, without paging
-        lines = self._selection(query=query, paging=(), parameters=parameters)
+        lines = self._selection(query=query, paging=(), parameters=parameters, enclosing=enclosing)
         # and put it on one line
         return " ".join(line.strip() for line in lines)
 
@@ -682,7 +688,7 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         # go through them
         for join in joins:
             # and if one joins a table the query does not name
-            if join.table.pyre_name not in query.pyre_tables:
+            if not query.pyre_namesTable(table=join.table):
                 # it is a mistake in the declaration of the query
                 import journal
 
@@ -766,45 +772,58 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         return text
 
     # the clauses of a selection
-    def _whereClause(self, query, parameters=None):
+    def _whereClause(self, query, parameters=None, enclosing=()):
         """
-        Render the restriction of {query}, whose values go to {parameters}, when it is given
+        Render the restriction of {query}, whose values go to {parameters}, when it is given; it
+        may name the tables of the queries in {enclosing}, the ones {query} is nested in
         """
         # build the filtering expression
-        predicate = self.expression(root=query.where, context=query, parameters=parameters)
+        predicate = self.expression(
+            root=query.where, context=query, enclosing=enclosing, parameters=parameters
+        )
         # and put it in parentheses
         return f"({predicate})"
 
-    def _groupClause(self, query, parameters=None):
+    def _groupClause(self, query, parameters=None, enclosing=()):
         """
         Render the fields {query} groups its rows by, whose values go to {parameters}, when it
-        is given
+        is given; they may come from the tables of the queries in {enclosing}, the ones {query}
+        is nested in
         """
         # render each of them
-        return self._fieldList(query=query, spec=query.group, parameters=parameters)
+        return self._fieldList(
+            query=query, spec=query.group, parameters=parameters, enclosing=enclosing
+        )
 
-    def _havingClause(self, query, parameters=None):
+    def _havingClause(self, query, parameters=None, enclosing=()):
         """
         Render the restriction of the groups of {query}, whose values go to {parameters}, when
-        it is given
+        it is given; it may name the tables of the queries in {enclosing}, the ones {query} is
+        nested in
         """
         # build the filtering expression
-        predicate = self.expression(root=query.having, context=query, parameters=parameters)
+        predicate = self.expression(
+            root=query.having, context=query, enclosing=enclosing, parameters=parameters
+        )
         # and put it in parentheses
         return f"({predicate})"
 
-    def _orderClause(self, query, parameters=None):
+    def _orderClause(self, query, parameters=None, enclosing=()):
         """
         Render the order of the rows of {query}, whose values go to {parameters}, when it is
-        given
+        given; it may name the tables of the queries in {enclosing}, the ones {query} is nested
+        in
         """
         # render each of its collations
-        return self._fieldList(query=query, spec=query.order, parameters=parameters)
+        return self._fieldList(
+            query=query, spec=query.order, parameters=parameters, enclosing=enclosing
+        )
 
-    def _fieldList(self, query, spec, parameters=None):
+    def _fieldList(self, query, spec, parameters=None, enclosing=()):
         """
         Render {spec}, one expression or several, in the context of {query}; its values go to
-        {parameters}, when it is given
+        {parameters}, when it is given, and it may name the tables of the queries in
+        {enclosing}, the ones {query} is nested in
         """
         # a single expression
         if not isinstance(spec, collections.abc.Iterable):
@@ -812,7 +831,8 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             spec = (spec,)
         # render each one, separated by commas
         return ", ".join(
-            self.expression(root=entry, context=query, parameters=parameters) for entry in spec
+            self.expression(root=entry, context=query, enclosing=enclosing, parameters=parameters)
+            for entry in spec
         )
 
     # transaction support
@@ -1534,19 +1554,20 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         return
 
     # expressions
-    def _pyre_onFieldReference(self, node, context=None, **kwds):
+    def _pyre_onFieldReference(self, node, context=None, enclosing=(), **kwds):
         """
-        Render {node}, a reference to a field
+        Render {node}, a reference to a field; a query in context may use the fields of its own
+        tables, and of the tables of the queries in {enclosing}, the ones it is nested in
         """
         # a reference that names no field
         if node.field is None:
             # refers to the whole table
             return self.identifier(node.table.pyre_name)
-        # a field of a table that a query in context does not name
+        # a field of a table that neither a query in context nor the queries around it name
         if (
             isinstance(context, self.selector)
             and node.table
-            and node.table.pyre_name not in context.pyre_tables
+            and not any(query.pyre_namesTable(table=node.table) for query in (context, *enclosing))
         ):
             # is a mistake in the declaration of the query
             import journal
@@ -1554,11 +1575,12 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # make a channel
             channel = journal.firewall("pyre.db")
             # and complain; past the complaint, the field is named as any other, and the server
-            # refuses the statement, since it names no such table
+            # decides what the name refers to, if anything
             channel.log(
                 f"query {context.pyre_name!r} uses the field {node.field.name!r} of the table "
-                f"{node.table.pyre_name!r}, which is not among its tables; a query names its "
-                f"tables as keywords: 'class {context.__name__}(pyre.db.query, alias=Table)'"
+                f"{node.table.pyre_name!r}, which is not among its tables, nor among those of "
+                f"the queries it is nested in; a query names its tables as keywords: "
+                f"'class {context.__name__}(pyre.db.query, alias=Table)'"
             )
         # a field of no table in particular, or of the table in context or one of its bases
         if not node.table or (isinstance(context, type) and issubclass(context, node.table)):
@@ -1695,18 +1717,27 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         # and negate it
         return f"NOT ({predicate})"
 
-    def _pyre_onIsIn(self, node, parameters=None, **kwds):
+    def _pyre_onIsIn(self, node, parameters=None, context=None, enclosing=(), **kwds):
         """
         Render {node}, the test of whether a field holds one of a list of values, or one of the
         rows of a query; with {parameters}, the values are kept there, and placeholders take
         their place
         """
         # render the field
-        field = self.expression(root=node.field, parameters=parameters, **kwds)
+        field = self.expression(
+            root=node.field, parameters=parameters, context=context, enclosing=enclosing, **kwds
+        )
         # values drawn from the rows of a query
         if isinstance(node.values, self.selector):
-            # come from its selection
-            return f"{field} IN ({self._subquery(query=node.values, parameters=parameters)})"
+            # a query in context lends its tables to the query nested in it, along with the ones
+            # lent to it by the queries around it
+            if isinstance(context, self.selector) or isinstance(context, self.query):
+                # so add it to the pile
+                enclosing = (*enclosing, context)
+            # render the selection of the nested query
+            subquery = self._subquery(query=node.values, parameters=parameters, enclosing=enclosing)
+            # and put it all together
+            return f"{field} IN ({subquery})"
         # the others are a tuple of values
         values = node.values
         # no field holds one of no values, and the language has no empty list to say it with

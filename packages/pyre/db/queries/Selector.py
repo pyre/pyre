@@ -42,33 +42,39 @@ class Selector(records.templater):
             # do no more
             return attributes
 
-        # storage for the table aliases
+        # go through the bases, the nearest last, to make the aliases of ancestor queries
+        # available in the local scope of the class declaration, so users don't have to stand on
+        # their head to get access to them
+        for base in reversed(bases):
+            # skip bases that are not queries
+            if not isinstance(base, cls):
+                # by moving on
+                continue
+            # queries contribute the tables that stand for their aliases to my attributes
+            attributes.update(base.pyre_aliases)
+
+        # storage for the tables my aliases refer to
+        tables = {}
+        # and for the tables that stand for them in my declaration
         aliases = {}
 
-        # look through the {kwds} for table aliases
+        # look through the {kwds} for table aliases, which take precedence over the inherited ones
         for name, value in kwds.items():
             # if {value} is a table
             if isinstance(value, cls.pyre_schemer):
                 # derive a new table from it
                 alias = cls.pyre_schemer(name, (value,), {})
-                # save the table alias
-                aliases[name] = value
+                # save the table the alias refers to
+                tables[name] = value
+                # and the alias
+                aliases[name] = alias
                 # and make it accessible as an attribute
                 attributes[name] = alias
 
-        # now, go through each of the bases to make tables from ancestor queries available in
-        # the local scope of the class declaration so users don't have to stand on their head
-        # to get access to them
-        for base in bases:
-            # skip bases that are not queries
-            if not isinstance(base, cls):
-                # by moving on
-                continue
-            # queries contribute their aliased tables to my attributes
-            attributes.update(base.pyre_tables)
-
-        # prime the table aliases
-        attributes["pyre_tables"] = aliases
+        # prime the tables
+        attributes["pyre_tables"] = tables
+        # and the aliases
+        attributes["pyre_aliases"] = aliases
 
         # return the attribute container
         return attributes
@@ -83,6 +89,8 @@ class Selector(records.templater):
 
         # pile of tables referenced by this query
         tables = {}
+        # and of the tables that stand for them in declarations
+        aliases = {}
 
         # go through the superclasses
         for base in reversed(query.__mro__):
@@ -92,9 +100,13 @@ class Selector(records.templater):
                 continue
             # collect the table references
             tables.update(base.pyre_tables)
+            # and the aliases
+            aliases.update(base.pyre_aliases)
 
         # record the referenced tables
         query.pyre_tables = tables
+        # and their aliases
+        query.pyre_aliases = aliases
 
         # all done
         return query
