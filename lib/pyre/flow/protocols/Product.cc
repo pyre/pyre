@@ -16,7 +16,7 @@ pyre::flow::protocols::Product::~Product()
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the product
         << "product " << this << ": destroy"
         << pyre::journal::newline
@@ -78,7 +78,7 @@ pyre::flow::protocols::Product::flush() -> void
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the product
         << "product '" << name() << "' at " << this << ": flush"
         << pyre::journal::newline
@@ -118,7 +118,7 @@ pyre::flow::protocols::Product::make() -> product_ref_type
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // sign on
         << "product '" << name() << "' at " << this << ": make"
         << pyre::journal::newline
@@ -147,7 +147,7 @@ pyre::flow::protocols::Product::make() -> product_ref_type
                 // complain
                 channel
                     // where
-                    << pyre::journal::at()
+                    << pyre::journal::here()
                     // what
                     << "cannot make '" << name() << "'"
                     << pyre::journal::newline

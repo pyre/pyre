@@ -192,7 +192,7 @@ pyre::viz::iterators::codecs::BMP::encode(iteratorT & source, bool topdown) cons
         // complain
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // what
             << "the insertion cursor is at " << cur << "instead of " << _payloadOffset
             << pyre::journal::newline
@@ -236,7 +236,7 @@ pyre::viz::iterators::codecs::BMP::encode(iteratorT & source, bool topdown) cons
         // complain
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // what
             << "the insertion cursor is at " << cur << "instead of " << _bitmapSz
             << pyre::journal::newline

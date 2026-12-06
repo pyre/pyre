@@ -105,7 +105,7 @@ pyre::viz::factories::colormaps::HSL<hueT, saturationT, luminosityT, redT, green
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the factory
         << "hsl '" << ref->name() << "' at " << ref.get() << ": create"
         << pyre::journal::newline
@@ -303,7 +303,7 @@ pyre::viz::factories::colormaps::HSL<hueT, saturationT, luminosityT, redT, green
         // complain
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // who
             << "hsl factory at " << this << ":"
             << pyre::journal::newline
