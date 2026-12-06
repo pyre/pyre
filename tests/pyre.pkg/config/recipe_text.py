@@ -58,10 +58,6 @@ def test():
         return None
     # the file with the state; it does not exist yet
     uri = pyre.primitives.path("recipe_text.yaml")
-    # make sure
-    if uri.exists():
-        # by removing leftovers from an earlier run
-        uri.unlink()
     # build a radar
     radar = Radar(name="recipe.text.original")
     # in the S band

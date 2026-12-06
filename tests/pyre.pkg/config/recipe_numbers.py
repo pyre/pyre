@@ -40,10 +40,6 @@ def test():
         return None
     # the file with the state; it does not exist yet
     uri = pyre.primitives.path("recipe_numbers.yaml")
-    # make sure
-    if uri.exists():
-        # by removing leftovers from an earlier run
-        uri.unlink()
     # build a shape
     shape = Shape(name="recipe.numbers.square")
     # with some vertices
