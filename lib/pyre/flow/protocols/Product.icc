@@ -23,7 +23,7 @@ pyre::flow::protocols::Product::create(const name_type & name, bool stale) -> pr
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the product
         << "product " << ref.get() << ": create"
         << pyre::journal::newline

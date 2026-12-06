@@ -65,7 +65,7 @@ main(int argc, char * argv[])
         // work out what the cell should hold
         auto expected = static_cast<mosaic_t::value_type>(packing.offset(idx));
         // show me
-        channel << pyre::journal::at() << "  " << idx << " -> " << mosaic[idx]
+        channel << pyre::journal::here() << "  " << idx << " -> " << mosaic[idx]
                 << pyre::journal::newline;
         // the unguarded path must find what we put there
         assert((mosaic[idx] == expected));

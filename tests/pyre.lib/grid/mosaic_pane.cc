@@ -72,7 +72,7 @@ main(int argc, char * argv[])
     // the pane's indices are mosaic indices, so the mosaic must see every write
     for (auto idx : pane.packing()) {
         // show me
-        channel << pyre::journal::at() << "  " << idx << " -> " << mosaic[idx]
+        channel << pyre::journal::here() << "  " << idx << " -> " << mosaic[idx]
                 << pyre::journal::newline;
         // read back through the mosaic
         assert((mosaic[idx] == static_cast<mosaic_t::value_type>(packing.offset(idx))));

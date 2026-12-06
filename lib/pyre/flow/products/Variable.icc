@@ -50,7 +50,7 @@ pyre::flow::products::Variable<valueT>::~Variable()
     // let me know
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // mark
         << "variable " << this << ": destroy"
         << pyre::journal::newline

@@ -60,7 +60,7 @@ main(int argc, char * argv[])
     // range based {for} is the point of the exercise
     for (auto cell : grid) {
         // show me
-        channel << pyre::journal::at() << "  cell " << seen << " -> " << cell
+        channel << pyre::journal::here() << "  cell " << seen << " -> " << cell
                 << pyre::journal::newline;
         // each cell carries the offset it was stamped with, so the sweep must arrive in order
         assert((cell == static_cast<grid_t::value_type>(seen)));

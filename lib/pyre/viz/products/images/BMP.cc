@@ -22,7 +22,7 @@ pyre::viz::products::images::BMP::~BMP()
     // let me know
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // mark
         << "bmp at " << this << ": destroy"
         << pyre::journal::newline
@@ -48,7 +48,7 @@ pyre::viz::products::images::BMP::dump() -> ref_type
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the product
         << "bmp " << this
         << pyre::journal::newline

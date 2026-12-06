@@ -240,7 +240,7 @@ pyre::flow::factories::sources::Slice<sourceT, sliceT>::make(
         // complain
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // what
             << "slice '" << name() << "': the window does not fit in its raster"
             << pyre::journal::newline

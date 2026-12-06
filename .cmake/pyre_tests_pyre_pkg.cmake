@@ -794,8 +794,8 @@ pyre_test_python_testcase(tests/pyre.pkg/framework/executive_validate.py)
 # reverted pending review; in mm's drivers.exclude
 # pyre_test_python_testcase(tests/pyre.pkg/framework/executive_shelves.py)
 
-# {fileserver_open_errors} makes a scratch folder and removes it when it passes; a run that
-# fails leaves it behind
+# {fileserver_open_errors} leaves its scratch folder behind for inspection, and the harness
+# removes it after the run
 set(framework_fileserver_open_errors_cleanup
   "rm -rf fileserver_open_errors.scratch"
   )

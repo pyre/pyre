@@ -31,7 +31,7 @@ main()
     // inject something; avoid flushing by using {endl}
     channel
         // locator
-        << pyre::journal::at()
+        << pyre::journal::here()
         // indentation level
         << pyre::journal::indent(2)
         // detail level

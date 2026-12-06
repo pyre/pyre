@@ -59,7 +59,7 @@ main(int argc, char * argv[])
         // where it lands
         auto off = packing.offset(idx);
         // show me
-        channel << pyre::journal::at() << "  " << idx << " -> " << off << pyre::journal::newline;
+        channel << pyre::journal::here() << "  " << idx << " -> " << off << pyre::journal::newline;
         // whether this index is actually on the diagonal
         const bool onDiagonal = (idx[0] == idx[1]) && (idx[1] == idx[2]);
         // a diagonal index sits in its own cell, strictly before the sink

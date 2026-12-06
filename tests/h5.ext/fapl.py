@@ -17,16 +17,8 @@ def test():
     # the property namespace, which is where the records live
     p = libh5.properties
 
-    # for a scratch path and its cleanup
-    import os
-
     # a scratch data product
     uri = "h5_ext_fapl.h5"
-    # make sure a stale one is not lying around
-    if os.path.exists(uri):
-        # by removing it
-        os.remove(uri)
-
     # a fresh file access property list
     fapl = libh5.properties.fapl()
 

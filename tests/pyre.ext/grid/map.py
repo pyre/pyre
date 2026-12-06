@@ -13,16 +13,8 @@ def test():
     # the grid bindings
     from pyre.extensions.pyre import grid
 
-    # for a scratch path and its cleanup
-    import os
-
     # a scratch data product
     uri = "grid_map_test.dat"
-    # make sure a stale one is not lying around
-    if os.path.exists(uri):
-        # by removing it
-        os.remove(uri)
-
     # create a file-backed grid
     g = grid.map(uri=uri, shape=[2, 3, 4], cell="float64")
     # it reports the geometry we asked for

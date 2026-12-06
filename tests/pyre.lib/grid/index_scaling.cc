@@ -34,7 +34,7 @@ main(int argc, char * argv[])
     // scaling and addition combine to place a second corner two margins out
     constexpr index_t sec = ref + 2 * margin;
     // show me
-    channel << pyre::journal::at() << "ref: " << ref << pyre::journal::newline
+    channel << pyre::journal::here() << "ref: " << ref << pyre::journal::newline
             << "margin: " << margin << pyre::journal::newline << "sec: " << sec
             << pyre::journal::endl;
 

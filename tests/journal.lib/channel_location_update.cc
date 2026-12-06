@@ -22,7 +22,7 @@ main()
     channel.device<pyre::journal::trash_t>();
 
     // record an entry
-    channel << pyre::journal::at() << "first" << pyre::journal::endl;
+    channel << pyre::journal::here() << "first" << pyre::journal::endl;
     // mark a different place
     const auto where = std::source_location::current();
     // and record another entry there

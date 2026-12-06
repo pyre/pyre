@@ -19,7 +19,6 @@ def test() -> None:
     """
     # support
     import os
-    import shutil
     import journal
     import pyre
 
@@ -69,8 +68,6 @@ def test() -> None:
 
     # make a folder where a guess will look for a file, under a scratch folder named after me
     scratch = "executive_guesses.scratch"
-    # start clean
-    shutil.rmtree(scratch, ignore_errors=True)
     # make it, with a folder by the name of a {cfg} file inside
     os.makedirs(os.path.join(scratch, "guess.cfg"))
     # count the piles
@@ -141,9 +138,6 @@ def test() -> None:
         channel.line(f"expected: one for each of {list(executive.configurator.encodings())}")
         # and that's all
         channel.outdent()
-
-    # clean up
-    shutil.rmtree(scratch)
 
     # if anything went wrong
     if channel.page:

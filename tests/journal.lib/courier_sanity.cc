@@ -50,7 +50,7 @@ main()
 
     // make a channel and log something
     info_t channel("test.courier");
-    channel << pyre::journal::at() << "hello world" << pyre::journal::endl;
+    channel << pyre::journal::here() << "hello world" << pyre::journal::endl;
 
     // the record made it out
     assert(courier->seq() == 1);

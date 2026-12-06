@@ -56,7 +56,7 @@ main(int argc, char * argv[])
         // work out what the cell should hold
         auto expected = static_cast<grid_t::value_type>(packing.offset(idx));
         // show me
-        channel << pyre::journal::at() << "  " << idx << " -> " << grid[idx]
+        channel << pyre::journal::here() << "  " << idx << " -> " << grid[idx]
                 << pyre::journal::newline;
         // the unguarded path must find what we put there
         assert((grid[idx] == expected));

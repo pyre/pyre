@@ -30,7 +30,7 @@ main()
         // inject something into the channel
         channel
             // location
-            << pyre::journal::at()
+            << pyre::journal::here()
             // some metadata
             << pyre::journal::note("time", "now")
             // a structured message

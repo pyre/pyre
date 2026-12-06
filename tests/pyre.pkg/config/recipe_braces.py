@@ -39,10 +39,6 @@ def test():
 
     # the file with the state; it does not exist yet
     uri = pyre.primitives.path("recipe_braces.yaml")
-    # make sure
-    if uri.exists():
-        # by removing leftovers from an earlier run
-        uri.unlink()
 
     # build a card
     card = Card(name="recipe.braces.saved")

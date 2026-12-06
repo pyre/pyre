@@ -40,8 +40,8 @@ mapsBothWays(const canonical_t & packing, pyre::journal::debug_t & channel) -> b
         // the trip out and back must be the identity
         if (!(recovered == idx)) {
             // say which cell was lost and what came back instead
-            channel << pyre::journal::at() << "  " << idx << " -> " << offset << " -> " << recovered
-                    << "  <-- lost" << pyre::journal::newline;
+            channel << pyre::journal::here() << "  " << idx << " -> " << offset << " -> "
+                    << recovered << "  <-- lost" << pyre::journal::newline;
             // and remember that this layout is broken
             sound = false;
         }
@@ -94,7 +94,7 @@ main(int argc, char * argv[])
                     // lay out a grid with this anchor and this packing order
                     const canonical_t packing { shape, origin, order };
                     // name the case on trial, so that a failure can be attributed
-                    channel << pyre::journal::at() << "order: " << order << ", origin: " << origin
+                    channel << pyre::journal::here() << "order: " << order << ", origin: " << origin
                             << pyre::journal::newline;
                     // and check that the layout can undo its own packing
                     assert(mapsBothWays(packing, channel));

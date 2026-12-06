@@ -152,7 +152,7 @@ main(int argc, char * argv[])
     }
 
     // flush
-    channel << pyre::journal::at() << pyre::journal::endl;
+    channel << pyre::journal::here() << pyre::journal::endl;
 
 
     // all done

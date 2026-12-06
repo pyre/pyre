@@ -33,8 +33,6 @@ def test():
 
     # the scratch tree
     top = os.path.abspath("local_vanish")
-    # make sure a stale one is not lying around
-    shutil.rmtree(top, ignore_errors=True)
     # lay out a few folders, one of which is about to disappear
     for path in ("keep/inner", "gone/inner", "other"):
         # make each one

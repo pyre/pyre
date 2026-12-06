@@ -69,7 +69,7 @@ main(int argc, char * argv[])
         assert((packing.offset(idx) >= ordinal * tileCells));
         assert((packing.offset(idx) < (ordinal + 1) * tileCells));
         // show me
-        channel << pyre::journal::at() << "  " << idx << " -> tile " << t << " @ " << ordinal
+        channel << pyre::journal::here() << "  " << idx << " -> tile " << t << " @ " << ordinal
                 << pyre::journal::newline;
     }
     // flush the trace

@@ -100,7 +100,7 @@ pyre::viz::factories::colormaps::Gray<signalT, redT, greenT, blueT>::create(cons
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the factory
         << "gray '" << ref->name() << "' at " << ref.get() << ": create"
         << pyre::journal::newline
@@ -242,7 +242,7 @@ pyre::viz::factories::colormaps::Gray<signalT, redT, greenT, blueT>::make(
         // complain
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // who
             << "gray factory at " << this << ":"
             << pyre::journal::newline

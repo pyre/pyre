@@ -16,7 +16,7 @@ pyre::flow::protocols::Factory::~Factory()
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the factory
         << "factory '" << name() << "' at " << this << ": destroy"
         << pyre::journal::newline
@@ -36,7 +36,7 @@ pyre::flow::protocols::Factory::addInput(const name_type & slot, product_ref_typ
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the factory
         << "factory '" << name() << "' at " << this << ": adding an input"
         << pyre::journal::newline
@@ -71,7 +71,7 @@ pyre::flow::protocols::Factory::addOutput(const name_type & slot, product_ref_ty
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the factory
         << "factory '" << name() << "' at " << this << ": adding an output"
         << pyre::journal::newline
@@ -115,7 +115,7 @@ pyre::flow::protocols::Factory::removeInput(const name_type & slot) -> factory_r
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the factory
         << "factory '" << name() << "' at " << this << ": removing an input"
         << pyre::journal::newline
@@ -153,7 +153,7 @@ pyre::flow::protocols::Factory::removeOutput(const name_type & slot) -> factory_
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the factory
         << "factory '" << name() << "' at " << this << ": removing an output"
         << pyre::journal::newline
@@ -183,7 +183,7 @@ pyre::flow::protocols::Factory::flush() -> void
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the factory
         << "factory '" << name() << "' at " << this << ": flush"
         << pyre::journal::newline
@@ -212,7 +212,7 @@ pyre::flow::protocols::Factory::make(const name_type & slot, product_ref_type pr
         // say what i am making
         report
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // what
             << "'" << name() << "' makes '" << product->name() << "' through its slot '" << slot
             << "'"
@@ -224,7 +224,7 @@ pyre::flow::protocols::Factory::make(const name_type & slot, product_ref_type pr
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the factory
         << "factory '" << name() << "' at " << this << ": make"
         << pyre::journal::newline
@@ -250,7 +250,7 @@ pyre::flow::protocols::Factory::make(const name_type & slot, product_ref_type pr
             // show me
             channel
                 // where
-                << pyre::journal::at()
+                << pyre::journal::here()
                 // the factory
                 << "factory '" << name() << "' at " << this << ": make"
                 << pyre::journal::newline
@@ -268,7 +268,7 @@ pyre::flow::protocols::Factory::make(const name_type & slot, product_ref_type pr
             // show me
             channel
                 // where
-                << pyre::journal::at()
+                << pyre::journal::here()
                 // the factory
                 << "factory '" << name() << "' at " << this << ": make"
                 << pyre::journal::newline

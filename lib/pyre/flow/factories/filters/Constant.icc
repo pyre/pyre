@@ -103,7 +103,7 @@ pyre::flow::factories::filters::Constant<constantT>::create(const name_type & na
     // let me know
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // mark
         << "constant '" << ref->name() << "' at " << ref.get() << ": create"
         << pyre::journal::newline
@@ -123,7 +123,7 @@ pyre::flow::factories::filters::Constant<constantT>::~Constant()
     // let me know
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // mark
         << "constant '" << name() << "' at " << this << ": destroy"
         << pyre::journal::newline

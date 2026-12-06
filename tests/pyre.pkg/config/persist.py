@@ -87,10 +87,6 @@ def test():
 
     # the file with the state; it does not exist yet
     uri = pyre.primitives.path("persist-state.yaml")
-    # make sure
-    if uri.exists():
-        # by removing leftovers from an earlier run
-        uri.unlink()
 
     # build a bench
     bench = Bench(name="persist.bench")

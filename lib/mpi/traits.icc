@@ -34,7 +34,7 @@ pyre::mpi::CommunicatorHandle::free(handle_type & communicator) noexcept -> void
         // and complain
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // what
             << "mpi refused to free a communicator"
             << pyre::journal::newline
@@ -69,7 +69,7 @@ pyre::mpi::GroupHandle::free(handle_type & group) noexcept -> void
         // and complain
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // what
             << "mpi refused to free a process group"
             << pyre::journal::newline

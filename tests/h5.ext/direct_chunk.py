@@ -23,8 +23,7 @@ def test():
     # get the bindings
     from pyre.extensions import libh5
 
-    # for a scratch path and a payload
-    import os
+    # for a payload
     import array
 
     # and for muzzling the complaints the guarded calls below are meant to raise
@@ -32,11 +31,6 @@ def test():
 
     # a scratch data product
     uri = "direct_chunk.h5"
-    # make sure a stale one is not lying around
-    if os.path.exists(uri):
-        # by removing it
-        os.remove(uri)
-
     # the layout: an extent that is not a whole number of chunks, so the tiling has an edge
     extent = [200, 200]
     # the shape of a chunk

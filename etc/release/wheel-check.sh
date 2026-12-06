@@ -110,7 +110,7 @@ cat >hello.cc <<'EOF'
 #include <pyre/journal.h>
 int main() {
     auto channel = pyre::journal::info_t("toy.hello");
-    channel << pyre::journal::at() << "hello from a pyre wheel" << pyre::journal::endl;
+    channel << pyre::journal::here() << "hello from a pyre wheel" << pyre::journal::endl;
     return 0;
 }
 EOF

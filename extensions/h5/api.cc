@@ -28,7 +28,7 @@ pyre::h5::py::api(py::module & m)
                 // a refusal here is a bug in the runtime setup
                 auto channel = pyre::journal::firewall_t("pyre.h5.init");
                 // so complain
-                channel << pyre::journal::at() << "failed to silence the hdf5 error stack"
+                channel << pyre::journal::here() << "failed to silence the hdf5 error stack"
                         << pyre::journal::endl;
             }
             // all done

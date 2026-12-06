@@ -23,7 +23,7 @@ main()
     channel.device<pyre::journal::trash_t>();
 
     // try injecting something into the channel
-    channel << pyre::journal::at() << pyre::journal::note("application", "debug_flush")
+    channel << pyre::journal::here() << pyre::journal::note("application", "debug_flush")
             << pyre::journal::note("time", "now") << "    hello world!" << pyre::journal::endl;
 
     // all done

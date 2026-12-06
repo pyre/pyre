@@ -36,7 +36,7 @@ pyre::mpi::threadLevel(Thread thread) -> int
     // complain
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // what
         << "unknown level of thread support"
         << pyre::journal::newline
@@ -77,7 +77,7 @@ pyre::mpi::threadSupport(int level) -> Thread
     // complain
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // what
         << "unknown level of thread support"
         << pyre::journal::newline

@@ -32,7 +32,7 @@ main(int argc, char * argv[])
     // read its extents as coordinates
     constexpr index_t idx { shape };
     // show me
-    channel << pyre::journal::at() << "idx: " << idx << pyre::journal::endl;
+    channel << pyre::journal::here() << "idx: " << idx << pyre::journal::endl;
     // the extents survive the trip
     static_assert(idx[0] == 3);
     static_assert(idx[1] == 5);
@@ -40,7 +40,7 @@ main(int argc, char * argv[])
     // the motivating use: anchor a grid so the shape is centered at the origin
     constexpr index_t origin { -shape / 2 };
     // show me
-    channel << pyre::journal::at() << "origin: " << origin << pyre::journal::endl;
+    channel << pyre::journal::here() << "origin: " << origin << pyre::journal::endl;
     // the coordinates reflect the halved extents, mirrored through the origin
     static_assert(origin[0] == -1);
     static_assert(origin[1] == -2);
