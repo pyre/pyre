@@ -20,17 +20,11 @@ def test():
     # get the bindings
     from pyre.extensions import libh5
 
-    # for a scratch path and a payload
-    import os
+    # for a payload
     import array
 
     # a scratch data product
     uri = "page_buffer.h5"
-    # make sure a stale one is not lying around
-    if os.path.exists(uri):
-        # by removing it
-        os.remove(uri)
-
     # the layout: a small raster in chunks of a kilobyte, a quarter of a page; a chunk bigger
     # than a page goes around the buffer altogether
     extent = [64, 64]

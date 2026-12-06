@@ -23,8 +23,7 @@ def test():
     # get the bindings
     from pyre.extensions import libh5
 
-    # for a scratch path and a payload
-    import os
+    # for a payload
     import array
 
     # and for muzzling the complaints the guarded calls below are meant to raise
@@ -32,11 +31,6 @@ def test():
 
     # a scratch data product
     uri = "chunk_table.h5"
-    # make sure a stale one is not lying around
-    if os.path.exists(uri):
-        # by removing it
-        os.remove(uri)
-
     # the layout: a raster
     extent = [256, 256]
     # diced into sixteen chunks, of which we will write two

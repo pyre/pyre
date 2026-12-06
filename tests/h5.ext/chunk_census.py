@@ -18,17 +18,11 @@ def test():
     # get the bindings
     from pyre.extensions import libh5
 
-    # for a scratch path and a payload
-    import os
+    # for a payload
     import array
 
     # a scratch data product
     uri = "chunk_census.h5"
-    # make sure a stale one is not lying around
-    if os.path.exists(uri):
-        # by removing it
-        os.remove(uri)
-
     # the layout: a raster
     extent = [256, 192]
     # diced into twelve chunks that are not square
