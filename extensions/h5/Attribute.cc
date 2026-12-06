@@ -29,7 +29,7 @@ namespace pyre::h5::py {
         // complain
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // what
             << "the attribute '" << self.name() << "' holds " << cells << " values, not a single '"
             << what
@@ -195,7 +195,7 @@ pyre::h5::py::attribute()
                 // complain
                 channel
                     // where
-                    << pyre::journal::at()
+                    << pyre::journal::here()
                     // what
                     << "the attribute value cannot be represented as an 'int'"
                     // flush
@@ -233,7 +233,7 @@ pyre::h5::py::attribute()
                 // complain
                 channel
                     // where
-                    << pyre::journal::at()
+                    << pyre::journal::here()
                     // what
                     << "the attribute value must be representable as an 'int'"
                     // flush
@@ -271,7 +271,7 @@ pyre::h5::py::attribute()
                 // complain
                 channel
                     // where
-                    << pyre::journal::at()
+                    << pyre::journal::here()
                     // what
                     << "the attribute value cannot be represented as a 'float'"
                     // flush
@@ -309,7 +309,7 @@ pyre::h5::py::attribute()
                 // complain
                 channel
                     // where
-                    << pyre::journal::at()
+                    << pyre::journal::here()
                     // what
                     << "the attribute value must be representable as a 'float'"
                     // flush
@@ -350,7 +350,7 @@ pyre::h5::py::attribute()
                                  // complain
                                  channel
                                      // where
-                                     << pyre::journal::at()
+                                     << pyre::journal::here()
                                      // what
                                      << "the attribute value cannot be represented as a 'complex'"
                                      // flush
@@ -388,7 +388,7 @@ pyre::h5::py::attribute()
                 // complain
                 channel
                     // where
-                    << pyre::journal::at()
+                    << pyre::journal::here()
                     // what
                     << "the attribute value must be representable as a 'complex'"
                     // flush
@@ -462,7 +462,7 @@ pyre::h5::py::attribute()
                 // complain
                 channel
                     // where
-                    << pyre::journal::at()
+                    << pyre::journal::here()
                     // what
                     << "the attribute value cannot be represented as a 'str'"
                     // flush
@@ -491,7 +491,7 @@ pyre::h5::py::attribute()
                 // complain
                 channel
                     // where
-                    << pyre::journal::at()
+                    << pyre::journal::here()
                     // what
                     << "the attribute value must be representable as a 'str'"
                     // flush
