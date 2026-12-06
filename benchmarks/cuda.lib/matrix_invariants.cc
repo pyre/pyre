@@ -105,8 +105,8 @@ managedInvariants(pack_t tensorPack, pack_t invariantPack, int nThreadPerBlock, 
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while synchronizing the GPU " << pyre::journal::newline
-              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl(__HERE__);
+        error << pyre::journal::here() << "while synchronizing the GPU " << pyre::journal::newline
+              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -136,8 +136,8 @@ managedInvariants(pack_t tensorPack, pack_t invariantPack, int nThreadPerBlock, 
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while synchronizing the GPU " << pyre::journal::newline
-              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl(__HERE__);
+        error << pyre::journal::here() << "while synchronizing the GPU " << pyre::journal::newline
+              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -155,11 +155,12 @@ managedInvariants(pack_t tensorPack, pack_t invariantPack, int nThreadPerBlock, 
     // show me
     timerChannel
         // show me the elapsed time
+        << pyre::journal::here()
         << "Managed memory tensor invariant computation: " << pyre::journal::newline
         << pyre::journal::indent(1) << "General timer time:  " << timer.ms() << " ms"
         << pyre::journal::newline << pyre::journal::indent(1)
         << "Wallclock time: " << walltimer.ms() << " ms" << pyre::journal::outdent(1)
-        << pyre::journal::endl(__HERE__);
+        << pyre::journal::endl;
 
     // all done
     return;
@@ -222,8 +223,8 @@ pinnedInvariants(pack_t tensorPack, pack_t invariantPack, int nThreadPerBlock, i
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while synchronizing the GPU " << pyre::journal::newline
-              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl(__HERE__);
+        error << pyre::journal::here() << "while synchronizing the GPU " << pyre::journal::newline
+              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -257,8 +258,8 @@ pinnedInvariants(pack_t tensorPack, pack_t invariantPack, int nThreadPerBlock, i
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while synchronizing the GPU " << pyre::journal::newline
-              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl(__HERE__);
+        error << pyre::journal::here() << "while synchronizing the GPU " << pyre::journal::newline
+              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -276,8 +277,8 @@ pinnedInvariants(pack_t tensorPack, pack_t invariantPack, int nThreadPerBlock, i
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while synchronizing the GPU " << pyre::journal::newline
-              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl(__HERE__);
+        error << pyre::journal::here() << "while synchronizing the GPU " << pyre::journal::newline
+              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -295,11 +296,12 @@ pinnedInvariants(pack_t tensorPack, pack_t invariantPack, int nThreadPerBlock, i
     // show me
     timerChannel
         // show me the elapsed time
+        << pyre::journal::here()
         << "Pinned memory tensor invariant computation: " << pyre::journal::newline
         << pyre::journal::indent(1) << "General timer time:  " << timer.ms() << " ms"
         << pyre::journal::newline << pyre::journal::indent(1)
         << "Wallclock time: " << walltimer.ms() << " ms" << pyre::journal::outdent(1)
-        << pyre::journal::endl(__HERE__);
+        << pyre::journal::endl;
 
     // all done
     return;
@@ -362,8 +364,8 @@ mappedInvariants(pack_t tensorPack, pack_t invariantPack, int nThreadPerBlock, i
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while synchronizing the GPU " << pyre::journal::newline
-              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl(__HERE__);
+        error << pyre::journal::here() << "while synchronizing the GPU " << pyre::journal::newline
+              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -393,8 +395,8 @@ mappedInvariants(pack_t tensorPack, pack_t invariantPack, int nThreadPerBlock, i
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while synchronizing the GPU " << pyre::journal::newline
-              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl(__HERE__);
+        error << pyre::journal::here() << "while synchronizing the GPU " << pyre::journal::newline
+              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -412,11 +414,12 @@ mappedInvariants(pack_t tensorPack, pack_t invariantPack, int nThreadPerBlock, i
     // show me
     timerChannel
         // show me the elapsed time
+        << pyre::journal::here()
         << "Mapped memory tensor invariant computation: " << pyre::journal::newline
         << pyre::journal::indent(1) << "General timer time:  " << timer.ms() << " ms"
         << pyre::journal::newline << pyre::journal::indent(1)
         << "Wallclock time: " << walltimer.ms() << " ms" << pyre::journal::outdent(1)
-        << pyre::journal::endl(__HERE__);
+        << pyre::journal::endl;
 
     // all done
     return;
