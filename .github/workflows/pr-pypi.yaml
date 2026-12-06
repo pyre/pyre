@@ -39,7 +39,6 @@ jobs:
         uses: pypa/cibuildwheel@v4.2.1
         env:
           CIBW_BUILD: ${{ matrix.python }}-*
-          CIBW_SKIP: pp*
 
       - uses: actions/upload-artifact@v7
         with:
