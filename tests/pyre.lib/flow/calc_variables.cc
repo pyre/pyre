@@ -57,7 +57,7 @@ main(int argc, char * argv[])
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the value
         << "add: value=" << value
         << pyre::journal::newline
@@ -73,7 +73,7 @@ main(int argc, char * argv[])
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the value
         << "add: value=" << value
         << pyre::journal::newline

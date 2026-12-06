@@ -60,7 +60,7 @@ main(int argc, char * argv[])
         // name the cell
         auto idx = *it;
         // show me
-        channel << pyre::journal::at() << "  " << idx << " -> " << tile[idx]
+        channel << pyre::journal::here() << "  " << idx << " -> " << tile[idx]
                 << pyre::journal::newline;
         // reaching it through the sub-grid and through the parent must agree
         assert((tile[idx] == grid[idx]));

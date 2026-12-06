@@ -213,7 +213,7 @@ main(int argc, char * argv[])
     // the channel for the timings
     auto report = pyre::journal::debug_t("pyre.viz.flow.bmp.walks");
     // the header
-    report << pyre::journal::at() << "ms per encoding" << pyre::journal::newline;
+    report << pyre::journal::here() << "ms per encoding" << pyre::journal::newline;
 
     // a tile whose lines need padding, taller than it is wide
     compare(shape_t { 7, 5 }, 50, report);

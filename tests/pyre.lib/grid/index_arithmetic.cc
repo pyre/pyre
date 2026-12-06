@@ -34,7 +34,7 @@ main(int argc, char * argv[])
     // the span from one to the other, counting both endpoints
     constexpr index_t span = sec - ref + index_t::one();
     // show me
-    channel << pyre::journal::at() << "ref: " << ref << pyre::journal::newline << "sec: " << sec
+    channel << pyre::journal::here() << "ref: " << ref << pyre::journal::newline << "sec: " << sec
             << pyre::journal::newline << "span: " << span << pyre::journal::endl;
 
     // each axis reports its own span

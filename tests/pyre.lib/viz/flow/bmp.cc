@@ -54,7 +54,7 @@ main(int argc, char * argv[])
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the value
         << "bmp: " << data.cells() << " bytes of data at " << data.where()
         << pyre::journal::newline

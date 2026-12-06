@@ -39,7 +39,7 @@ main(int argc, char * argv[])
     // keep axes 0 and 2, pinning axis 1 at 1
     constexpr auto plane = packing.slice<0, 2>(index_t { 0, 1, 0 });
     // show me
-    channel << pyre::journal::at() << "plane shape: " << plane.shape() << pyre::journal::newline
+    channel << pyre::journal::here() << "plane shape: " << plane.shape() << pyre::journal::newline
             << "plane strides: " << plane.strides() << pyre::journal::endl;
 
     // the surviving axes keep their extents, in the order they were named
@@ -58,7 +58,7 @@ main(int argc, char * argv[])
             // and the same cell in the parent's, with axis 1 put back
             auto full = index_t { i, 1, k };
             // show me
-            channel << pyre::journal::at() << "  " << flat << " -> " << plane.offset(flat)
+            channel << pyre::journal::here() << "  " << flat << " -> " << plane.offset(flat)
                     << pyre::journal::newline;
             // the two routes must arrive at the same offset
             assert((plane.offset(flat) == packing.offset(full)));

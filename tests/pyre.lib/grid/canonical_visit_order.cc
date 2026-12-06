@@ -37,7 +37,7 @@ visitsInMemoryOrder(const canonical_t & packing, pyre::journal::debug_t & channe
         // if the traversal skipped, doubled back, or otherwise strayed
         if (offset != expected) {
             // say where it went instead of where it was due
-            channel << pyre::journal::at() << "  " << *it << " -> " << offset << ", expected "
+            channel << pyre::journal::here() << "  " << *it << " -> " << offset << ", expected "
                     << expected << pyre::journal::newline;
             // and remember that this order is mishandled
             sound = false;
@@ -83,7 +83,7 @@ main(int argc, char * argv[])
         // lay out a grid that packs its axes this way
         const canonical_t packing { shape, {}, order };
         // name the order on trial, so that a failure below can be attributed
-        channel << pyre::journal::at() << "order: " << order << pyre::journal::newline;
+        channel << pyre::journal::here() << "order: " << order << pyre::journal::newline;
         // and check that walking it agrees with the memory it describes
         assert(visitsInMemoryOrder(packing, channel));
     } while (std::next_permutation(labels.begin(), labels.end()));

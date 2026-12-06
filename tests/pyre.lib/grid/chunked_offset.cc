@@ -63,7 +63,7 @@ main(int argc, char * argv[])
         // tile pack in c order as well, three per row
         auto expected = (tileRow * 2 + tileCol) * 6 + (cellRow * 3 + cellCol);
         // show me
-        channel << pyre::journal::at() << "  " << idx << " -> " << packing.offset(idx)
+        channel << pyre::journal::here() << "  " << idx << " -> " << packing.offset(idx)
                 << pyre::journal::newline;
         // the packing must agree
         assert((packing.offset(idx) == expected));

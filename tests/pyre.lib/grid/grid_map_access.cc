@@ -58,7 +58,7 @@ main(int argc, char * argv[])
         // what it should hold
         auto expected = static_cast<grid_t::value_type>(packing.offset(idx));
         // show me
-        channel << pyre::journal::at() << "  " << idx << " -> " << grid[idx]
+        channel << pyre::journal::here() << "  " << idx << " -> " << grid[idx]
                 << pyre::journal::newline;
         // the value must have survived the round trip through the file
         assert((grid[idx] == expected));
