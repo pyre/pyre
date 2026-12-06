@@ -29,7 +29,7 @@ main()
         // with the two versions side by side
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // what
             << "the installed library and headers disagree about the version"
             << pyre::journal::newline
