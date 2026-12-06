@@ -25,11 +25,6 @@ def test():
     """
     # the file
     path = pyre.primitives.path("path_touch.txt")
-    # start from scratch, in case a previous run left it behind
-    if path.exists():
-        # by removing it
-        path.unlink()
-
     # the umask filters the permissions; reading it means setting it
     umask = os.umask(0)
     # so put it right back
