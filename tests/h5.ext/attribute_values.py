@@ -18,15 +18,8 @@ def test():
     # and the journal
     import journal
 
-    # for the scratch files
-    import os
-
     # a scratch file
     uri = "h5_ext_attribute_values.h5"
-    # make sure a stale one is not lying around
-    if os.path.exists(uri):
-        # by removing it
-        os.remove(uri)
     # make it
     f = libh5.File(uri=uri, mode="w")
     # and a group to decorate

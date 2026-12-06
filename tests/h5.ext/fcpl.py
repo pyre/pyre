@@ -14,16 +14,8 @@ def test():
     # get the bindings
     from pyre.extensions import libh5
 
-    # for a scratch path and its cleanup
-    import os
-
     # a scratch data product
     uri = "h5_ext_fcpl.h5"
-    # make sure a stale one is not lying around
-    if os.path.exists(uri):
-        # by removing it
-        os.remove(uri)
-
     # a fresh file creation property list
     fcpl = libh5.properties.fcpl()
 

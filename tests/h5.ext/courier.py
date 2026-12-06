@@ -17,7 +17,7 @@ def test():
     # get the bindings
     from pyre.extensions import libh5
 
-    # for the pipe, a scratch path, and a payload
+    # for the pipe and a payload
     import os
     import array
 
@@ -26,9 +26,6 @@ def test():
 
     # a scratch data product
     uri = "courier.h5"
-    # make sure a stale one is not lying around
-    if os.path.exists(uri):
-        os.remove(uri)
     # make the file
     f = libh5.File(uri=uri, mode="w")
     # with a small raster

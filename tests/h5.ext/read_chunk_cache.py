@@ -26,17 +26,11 @@ def test():
     # the bindings
     from pyre.extensions import libh5
 
-    # for a scratch path and a buffer
-    import os
+    # for a buffer
     import array
 
     # a scratch data product
     uri = "read_chunk_cache.h5"
-    # make sure a stale one is not lying around
-    if os.path.exists(uri):
-        # by removing it
-        os.remove(uri)
-
     # the layout: a raster of one chunk, big enough that inflating it is measurable
     chunk = [512, 512]
     # and the number of cells it holds

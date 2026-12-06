@@ -14,9 +14,6 @@ def test():
     # get the bindings
     from pyre.extensions import libh5
 
-    # for a scratch path and its cleanup
-    import os
-
     # the recognizable content of the product
     def stamp(row, col):
         """
@@ -27,11 +24,6 @@ def test():
 
     # a scratch data product
     uri = "h5_ext_mosaic.h5"
-    # make sure a stale one is not lying around
-    if os.path.exists(uri):
-        # by removing it
-        os.remove(uri)
-
     # make the file
     f = libh5.File(uri=uri, mode="w")
     # describe the extent

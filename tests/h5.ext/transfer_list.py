@@ -24,17 +24,11 @@ def test():
     # get the bindings
     from pyre.extensions import libh5
 
-    # for a scratch path and a payload
-    import os
+    # for a payload
     import array
 
     # a scratch data product
     uri = "transfer_list.h5"
-    # make sure a stale one is not lying around
-    if os.path.exists(uri):
-        # by removing it
-        os.remove(uri)
-
     # the layout: a handful of cells is plenty to see a transform take effect
     extent = [4, 4]
     # and the number of cells
