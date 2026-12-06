@@ -323,8 +323,8 @@ All diagnostics go through journal, in python and in C++, never through the `log
 - In C++, an entry opens with `pyre::journal::here()`, which records where the condition was
   detected, and closes with a bare `pyre::journal::endl`. `at()` is an alias of `here()`;
   `here()` is preferred.
-- `__HERE__` and `endl(__HERE__)` are forbidden outside `lib/journal`, which keeps them for older
-  clients and for C and Fortran; repairing a non-compliant source file is part of its cleanup.
+- `__HERE__` is how C and Fortran clients pass their location to the C entry points of the
+  journal (`debuginfo_out`, `firewall_hit`, `firewall_check`); C++ code never uses it.
 - `pyre::journal::newline`, `indent` and `outdent` structure an entry of several lines, and each
   `<<` segment sits under a comment that says what it contributes:
 
