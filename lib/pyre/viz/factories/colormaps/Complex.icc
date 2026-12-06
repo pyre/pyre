@@ -112,7 +112,7 @@ pyre::viz::factories::colormaps::Complex<signalT, redT, greenT, blueT>::create(
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the factory
         << "complex " << ref.get() << ": create"
         << pyre::journal::newline
@@ -268,7 +268,7 @@ pyre::viz::factories::colormaps::Complex<signalT, redT, greenT, blueT>::make(
         // complain
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // who
             << "complex factory at " << this << ":"
             << pyre::journal::newline

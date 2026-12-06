@@ -103,7 +103,7 @@ pyre::viz::factories::colormaps::HL<hueT, luminosityT, redT, greenT, blueT>::cre
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the factory
         << "hl '" << ref->name() << "' at " << ref.get() << ": create"
         << pyre::journal::newline
@@ -297,7 +297,7 @@ pyre::viz::factories::colormaps::HL<hueT, luminosityT, redT, greenT, blueT>::mak
         // complain
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // who
             << "hl factory at " << this << ":"
             << pyre::journal::newline

@@ -146,7 +146,7 @@ pyre::viz::products::images::BMP::BMP(
         // complain
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // what
             << "the insertion cursor is at " << (cur - _data) << "instead of " << _payloadOffset
             << pyre::journal::newline

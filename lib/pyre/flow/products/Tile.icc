@@ -44,7 +44,7 @@ pyre::flow::products::Tile<gridT>::create(const name_type & name, shape_type sha
     // let me know
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // mark
         << "tile '" << ref->name() << "' at " << ref.get() << ": create"
         << pyre::journal::newline
@@ -66,7 +66,7 @@ pyre::flow::products::Tile<gridT>::create(const name_type & name, shape_type sha
     // let me know
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // mark
         << "tile '" << ref->name() << "' at " << ref.get() << ": create"
         << pyre::journal::newline
@@ -97,7 +97,7 @@ pyre::flow::products::Tile<gridT>::~Tile()
     // let me know
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // mark
         << "tile '" << name() << "' at " << this << ": destroy"
         << pyre::journal::newline

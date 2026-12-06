@@ -104,7 +104,7 @@ pyre::viz::factories::colormaps::OKLCH<lightnessT, chromaT, hueT, redT, greenT, 
     // show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // the factory
         << "oklch '" << ref->name() << "' at " << ref.get() << ": create"
         << pyre::journal::newline
@@ -300,7 +300,7 @@ pyre::viz::factories::colormaps::OKLCH<lightnessT, chromaT, hueT, redT, greenT, 
         // complain
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // who
             << "oklch factory at " << this << ":"
             << pyre::journal::newline

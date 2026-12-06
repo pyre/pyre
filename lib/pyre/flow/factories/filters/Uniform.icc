@@ -95,7 +95,7 @@ pyre::flow::factories::filters::Uniform<signalT, binT>::create(const name_type &
     // let me know
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // mark
         << "uniform '" << ref->name() << "' at " << ref.get() << ": create"
         << pyre::journal::newline
@@ -115,7 +115,7 @@ pyre::flow::factories::filters::Uniform<signalT, binT>::~Uniform()
     // let me know
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // mark
         << "uniform '" << name() << "' at " << this << ": destroy"
         << pyre::journal::newline
@@ -224,7 +224,7 @@ pyre::flow::factories::filters::Uniform<signalT, binT>::make(
         // complain
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // who
             << "uniform '" << this->name() << "' at " << this << ":"
             << pyre::journal::newline
