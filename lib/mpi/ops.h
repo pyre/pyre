@@ -55,7 +55,7 @@ pyre::mpi::opcode(Op op) -> opcode_t
     // complain
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // what
         << "unknown reduction operator"
         << pyre::journal::newline
@@ -96,7 +96,7 @@ pyre::mpi::comparison(int result) -> Comparison
     // complain
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // what
         << "unknown comparison result"
         << pyre::journal::newline
