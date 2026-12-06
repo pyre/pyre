@@ -19,12 +19,9 @@ def test() -> None:
     """
     # support
     import os
-    import shutil
 
     # the scratch folder, named after me so i don't disturb other tests that explore this one
     scratch = "fileserver_open_errors.scratch"
-    # start clean
-    shutil.rmtree(scratch, ignore_errors=True)
     # make it
     os.mkdir(scratch)
     # put a folder in it
@@ -98,10 +95,8 @@ def test() -> None:
                 # and say so
                 channel.line(f"opening {uri!r} succeeded")
 
-    # restore the permissions of the locked file so it can be removed
+    # restore the permissions of the locked file, so the products can be inspected
     os.chmod(locked, 0o644)
-    # and clean up
-    shutil.rmtree(scratch)
 
     # if anything went wrong
     if channel.page:
