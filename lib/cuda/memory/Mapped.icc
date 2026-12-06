@@ -32,7 +32,7 @@ pyre::cuda::memory::Mapped<T, isConst>::Mapped(cell_count_type cells) :
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << pyre::journal::at() << "while allocating " << footprint
+        error << pyre::journal::here() << "while allocating " << footprint
               << " bytes of device memory: " << pyre::journal::newline << cudaGetErrorName(status)
               << " (" << status << ")" << pyre::journal::endl;
         // and bail
@@ -42,7 +42,7 @@ pyre::cuda::memory::Mapped<T, isConst>::Mapped(cell_count_type cells) :
     // all went well
     pyre::journal::debug_t channel("pyre.cuda.mapped_t");
     // so let me know
-    channel << pyre::journal::at() << "allocated " << footprint << " bytes at " << (void *) spot
+    channel << pyre::journal::here() << "allocated " << footprint << " bytes at " << (void *) spot
             << pyre::journal::endl;
 
     // zero out the memory
@@ -54,7 +54,7 @@ pyre::cuda::memory::Mapped<T, isConst>::Mapped(cell_count_type cells) :
         // // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << pyre::journal::at() << "while initializing " << footprint
+        error << pyre::journal::here() << "while initializing " << footprint
               << " bytes of device memory for the offset field: " << description << " (" << status
               << ")" << pyre::journal::endl;
         // and bail
@@ -68,7 +68,7 @@ pyre::cuda::memory::Mapped<T, isConst>::Mapped(cell_count_type cells) :
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << pyre::journal::at() << "while setting device pointer to " << spot << " : "
+        error << pyre::journal::here() << "while setting device pointer to " << spot << " : "
               << pyre::journal::newline << cudaGetErrorName(status) << " (" << status << ")"
               << pyre::journal::endl;
         // and bail
@@ -76,7 +76,7 @@ pyre::cuda::memory::Mapped<T, isConst>::Mapped(cell_count_type cells) :
     }
 
     // all went well, so let me know
-    channel << pyre::journal::at() << "set device pointer to  " << spot << " at "
+    channel << pyre::journal::here() << "set device pointer to  " << spot << " at "
             << (void *) _device_data << pyre::journal::endl;
 
     // if all went well, make a deleter for CUDA allocated memory
@@ -88,14 +88,14 @@ pyre::cuda::memory::Mapped<T, isConst>::Mapped(cell_count_type cells) :
             // make a channel
             pyre::journal::error_t error("pyre.cuda");
             // complain
-            error << pyre::journal::at() << "while deallocating " << footprint
+            error << pyre::journal::here() << "while deallocating " << footprint
                   << " bytes of device memory: " << pyre::journal::newline
                   << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         }
         // all went well
         pyre::journal::debug_t channel("pyre.cuda.mapped_t");
         // so let me know
-        channel << pyre::journal::at() << "deallocated " << footprint << " bytes starting at "
+        channel << pyre::journal::here() << "deallocated " << footprint << " bytes starting at "
                 << (void *) ptr << " on the device" << pyre::journal::endl;
         // all done
         return;
@@ -184,7 +184,7 @@ pyre::cuda::memory::Mapped<T, isConst>::at(difference_type pos) const -> referen
         // make a channel
         pyre::journal::firewall_t channel("pyre.memory.bounds");
         // and complain
-        channel << pyre::journal::at() << "out of bounds access:" << pyre::journal::newline
+        channel << pyre::journal::here() << "out of bounds access:" << pyre::journal::newline
                 << "  index " << pos << " must be less than " << cells() << pyre::journal::newline
                 << "  in pyre::cuda::memory::mapped_t::operator[]" << pyre::journal::newline
                 << "  with a block on the heap at " << data() << pyre::journal::endl;
