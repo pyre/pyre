@@ -11,6 +11,9 @@ def test():
     Check that a document saved by the editor reads back the same, and that a document opened at a
     location that does not exist starts out empty and creates the file when saved
     """
+    # externals
+    import os
+
     # support
     import pyre.config
     from pyre.config.yaml import editor
@@ -21,13 +24,6 @@ def test():
         return None
     # the scratch product
     product = "yaml_editor_save.yaml"
-    # a defensive guard against a stale product
-    import os
-
-    # if there is one
-    if os.path.exists(product):
-        # remove it
-        os.remove(product)
     # open a document that does not exist
     editor = pyre.config.newYamlEditor(uri=product)
     # it is empty

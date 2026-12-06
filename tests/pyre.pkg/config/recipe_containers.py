@@ -58,10 +58,6 @@ def test():
 
     # the file with the state; it does not exist yet
     uri = pyre.primitives.path("recipe_containers.yaml")
-    # make sure
-    if uri.exists():
-        # by removing leftovers from an earlier run
-        uri.unlink()
 
     # make some named parts, configured
     first = Gear(name="recipe.containers.first", teeth=20)
