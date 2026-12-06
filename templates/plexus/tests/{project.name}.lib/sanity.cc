@@ -26,6 +26,9 @@ int main(int argc, char *argv[])
 
     // say something
     channel
+        // where
+        << pyre::journal::here()
+        // what
         << "version: " << pyre::journal::newline
         // the static version, straight from the headers
         << "   static: "
@@ -38,8 +41,8 @@ int main(int argc, char *argv[])
         << version.major << "."
         << version.minor << "."
         << version.micro << "."
-        << version.revision << "."
-        << pyre::journal::endl(__HERE__);
+        << version.revision
+        << pyre::journal::endl;
 
     // all done
     return 0;
