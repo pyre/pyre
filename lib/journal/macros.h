@@ -9,11 +9,11 @@
 
 
 // define __HERE__, which has to be a preprocessor macro; it is how c and fortran clients pass
-// their location to the journal, while c++ clients use {at()}, which gets it from the compiler
+// their location to the journal, while c++ clients use {here()}, which gets it from the compiler
 
-// used by the locator to communicate the source of a message
+// the location of the caller
 #define __HERE__ __FILE__, __LINE__, __func__
-// used for the C/FORTRAN bindings
+// how the c and fortran entry points declare that location and pass it along
 #define __HERE_ARGS__ filename, lineno, funcname
 #define __HERE_DECL__ const char *filename, long lineno, const char *funcname
 

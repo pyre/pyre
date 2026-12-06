@@ -12,7 +12,7 @@
 
 // metamethods
 #if defined(__cpp_lib_source_location)
-// very modern version
+// the compiler supplies the location of the caller
 pyre::journal::Locator::Locator(const std::source_location location) :
     _file(location.file_name()),
     _line(std::to_string(location.line())),
@@ -22,19 +22,11 @@ pyre::journal::Locator::Locator(const std::source_location location) :
 pyre::journal::Locator::Locator() : _file("unknown"), _line(""), _func("unknown") {}
 #endif
 
-// modern version
+// a location that comes from elsewhere
 pyre::journal::Locator::Locator(
     const value_type & file, const value_type & line, const value_type & function) :
     _file(file),
     _line(line),
-    _func(function)
-{}
-
-
-// legacy constructor
-pyre::journal::Locator::Locator(const char * file, int line, const char * function) :
-    _file(file),
-    _line(line > 0 ? std::to_string(line) : ""),
     _func(function)
 {}
 

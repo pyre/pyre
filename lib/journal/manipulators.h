@@ -298,13 +298,4 @@ pyre::journal::endl(decoratorT decorator) -> Flush<decoratorT>
 }
 
 
-// recognize the locator special signature and convert it into a flushable
-auto
-pyre::journal::endl(__HERE_DECL__) -> Flush<Locator>
-{
-    // render the line number, leaving it blank when it is unknown, and make the locator flushable
-    return Flush(Locator(filename, lineno > 0 ? std::to_string(lineno) : "", funcname));
-}
-
-
 // end of file
