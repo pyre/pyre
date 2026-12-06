@@ -12,7 +12,6 @@ def test():
     """
     # externals
     import os
-    import shutil
 
     # access
     import journal
@@ -24,15 +23,13 @@ def test():
     scratch = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), f"device_file_name.{implementation}.scratch"
     )
-    # start clean, by removing whatever a previous run left behind
-    shutil.rmtree(scratch, ignore_errors=True)
-    # and make it
-    os.makedirs(scratch)
+    # make it, unless an earlier run left it behind
+    os.makedirs(scratch, exist_ok=True)
     # make a file device
     device = journal.file(path=os.path.join(scratch, "device_file_name.log"))
     # check its name
     assert device.name == "file", device.name
-    # and let go of it, so the file is closed before the scratch area is cleaned up
+    # and let go of it, so the file is closed
     del device
 
     # all done

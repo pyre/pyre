@@ -12,7 +12,6 @@ def test():
     """
     # externals
     import os
-    import shutil
 
     # access
     import journal
@@ -24,10 +23,8 @@ def test():
     scratch = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), f"device_file_append.{implementation}.scratch"
     )
-    # start clean, by removing whatever a previous run left behind
-    shutil.rmtree(scratch, ignore_errors=True)
-    # and make it
-    os.makedirs(scratch)
+    # make it, unless an earlier run left it behind
+    os.makedirs(scratch, exist_ok=True)
     # the path to the file
     path = os.path.join(scratch, "device_file_append.log")
     # put something in it
