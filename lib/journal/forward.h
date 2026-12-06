@@ -12,10 +12,6 @@
 #include "externals.h"
 
 
-// grab the locator macros
-#include "macros.h"
-
-
 // forward declarations of all user facing entities
 namespace pyre::journal {
     // abstractions
@@ -138,13 +134,6 @@ namespace pyre::journal {
     // flushing with a decorator
     template <typename decoratorT>
     inline auto endl(decoratorT) -> Flush<decoratorT>;
-
-    // flushing with the special locator signature; deprecated for c++ clients, which start their
-    // entries with {at()} instead
-    [[deprecated(
-        "start the entry with pyre::journal::at(), which records the location "
-        "automatically; the {__HERE__} form will be removed in pyre 1.15")]]
-    inline auto endl(__HERE_DECL__) -> Flush<Locator>;
 
     // end of a line of output
     template <typename severityT, template <class> typename proxyT>
