@@ -100,8 +100,8 @@ managedInverses(pack_t tensorPack, int nThreadPerBlock, int nTensors)
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while synchronizing the GPU " << pyre::journal::newline
-              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl(__HERE__);
+        error << pyre::journal::here() << "while synchronizing the GPU " << pyre::journal::newline
+              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -131,8 +131,8 @@ managedInverses(pack_t tensorPack, int nThreadPerBlock, int nTensors)
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while synchronizing the GPU " << pyre::journal::newline
-              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl(__HERE__);
+        error << pyre::journal::here() << "while synchronizing the GPU " << pyre::journal::newline
+              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -150,11 +150,12 @@ managedInverses(pack_t tensorPack, int nThreadPerBlock, int nTensors)
     // show me
     timerChannel
         // show me the elapsed time
+        << pyre::journal::here()
         << "Managed memory tensor inverse computation: " << pyre::journal::newline
         << pyre::journal::indent(1) << "General timer time:  " << timer.ms() << " ms"
         << pyre::journal::newline << pyre::journal::indent(1)
         << "Wallclock time: " << walltimer.ms() << " ms" << pyre::journal::outdent(1)
-        << pyre::journal::endl(__HERE__);
+        << pyre::journal::endl;
 
     // all done
     return;
@@ -194,9 +195,9 @@ pinnedInverses(pack_t tensorPack, int nThreadPerBlock, int nTensors)
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while allocating " << nTensors * 9
+        error << pyre::journal::here() << "while allocating " << nTensors * 9
               << " bytes of device memory: " << pyre::journal::newline << cudaGetErrorName(status)
-              << " (" << status << ")" << pyre::journal::endl(__HERE__);
+              << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -207,9 +208,9 @@ pinnedInverses(pack_t tensorPack, int nThreadPerBlock, int nTensors)
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while allocating " << nTensors * 9
+        error << pyre::journal::here() << "while allocating " << nTensors * 9
               << " bytes of device memory: " << pyre::journal::newline << cudaGetErrorName(status)
-              << " (" << status << ")" << pyre::journal::endl(__HERE__);
+              << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -242,8 +243,8 @@ pinnedInverses(pack_t tensorPack, int nThreadPerBlock, int nTensors)
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while synchronizing the GPU " << pyre::journal::newline
-              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl(__HERE__);
+        error << pyre::journal::here() << "while synchronizing the GPU " << pyre::journal::newline
+              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -277,8 +278,8 @@ pinnedInverses(pack_t tensorPack, int nThreadPerBlock, int nTensors)
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while synchronizing the GPU " << pyre::journal::newline
-              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl(__HERE__);
+        error << pyre::journal::here() << "while synchronizing the GPU " << pyre::journal::newline
+              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -292,8 +293,8 @@ pinnedInverses(pack_t tensorPack, int nThreadPerBlock, int nTensors)
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while synchronizing the GPU " << pyre::journal::newline
-              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl(__HERE__);
+        error << pyre::journal::here() << "while synchronizing the GPU " << pyre::journal::newline
+              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -311,11 +312,12 @@ pinnedInverses(pack_t tensorPack, int nThreadPerBlock, int nTensors)
     // show me
     timerChannel
         // show me the elapsed time
+        << pyre::journal::here()
         << "Pinned memory tensor inverse computation: " << pyre::journal::newline
         << pyre::journal::indent(1) << "General timer time:  " << timer.ms() << " ms"
         << pyre::journal::newline << pyre::journal::indent(1)
         << "Wallclock time: " << walltimer.ms() << " ms" << pyre::journal::outdent(1)
-        << pyre::journal::endl(__HERE__);
+        << pyre::journal::endl;
 
     // all done
     return;
@@ -374,8 +376,8 @@ mappedInverses(pack_t tensorPack, int nThreadPerBlock, int nTensors)
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while synchronizing the GPU " << pyre::journal::newline
-              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl(__HERE__);
+        error << pyre::journal::here() << "while synchronizing the GPU " << pyre::journal::newline
+              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -406,8 +408,8 @@ mappedInverses(pack_t tensorPack, int nThreadPerBlock, int nTensors)
         // make a channel
         pyre::journal::error_t error("pyre.cuda");
         // complain
-        error << "while synchronizing the GPU " << pyre::journal::newline
-              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl(__HERE__);
+        error << pyre::journal::here() << "while synchronizing the GPU " << pyre::journal::newline
+              << cudaGetErrorName(status) << " (" << status << ")" << pyre::journal::endl;
         // and bail
         throw std::bad_alloc();
     }
@@ -425,11 +427,12 @@ mappedInverses(pack_t tensorPack, int nThreadPerBlock, int nTensors)
     // show me
     timerChannel
         // show me the elapsed time
+        << pyre::journal::here()
         << "Mapped memory tensor inverse computation: " << pyre::journal::newline
         << pyre::journal::indent(1) << "General timer time:  " << timer.ms() << " ms"
         << pyre::journal::newline << pyre::journal::indent(1)
         << "Wallclock time: " << walltimer.ms() << " ms" << pyre::journal::outdent(1)
-        << pyre::journal::endl(__HERE__);
+        << pyre::journal::endl;
 
     // all done
     return;
