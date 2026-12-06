@@ -36,7 +36,7 @@ main()
     // inject something into the channel
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // pick a color from one of the supported color tables
         << pyre::journal::x11("purple")
         // and say something

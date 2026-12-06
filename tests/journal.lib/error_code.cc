@@ -30,7 +30,7 @@ main()
         // inject something into the channel
         channel
             // where
-            << pyre::journal::at()
+            << pyre::journal::here()
             // add the code
             << pyre::journal::code(10)
             // say something
