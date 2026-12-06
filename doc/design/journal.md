@@ -103,7 +103,7 @@ built with the streaming operator and closed with a manipulator:
 ```cpp
 auto channel = pyre::journal::firewall_t("qed.a.b.c");
 channel
-    << pyre::journal::at()
+    << pyre::journal::here()
     << "something went wrong"
     << pyre::journal::endl;
 ```
@@ -125,7 +125,7 @@ the exception that states the condition, whether or not the channel is fatal or
 active, so an entry can be raised directly:
 
 ```cpp
-throw channel << pyre::journal::at() << "the grid has no cells" << pyre::journal::endl;
+throw channel << pyre::journal::here() << "the grid has no cells" << pyre::journal::endl;
 ```
 
 ### The developer channels in release builds
@@ -157,7 +157,7 @@ hands back nothing that can be thrown:
 
 ```cpp
 #if JOURNAL_DEBUG
-    throw firewall << pyre::journal::at() << "nasty bug" << pyre::journal::endl;
+    throw firewall << pyre::journal::here() << "nasty bug" << pyre::journal::endl;
 #endif
 ```
 
