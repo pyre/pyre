@@ -50,16 +50,8 @@ def map():
     # for packing the product
     import struct
 
-    # for a scratch path and its cleanup
-    import os
-
     # a scratch data product
     uri = "grid_iq_test.dat"
-    # make sure a stale one is not lying around
-    if os.path.exists(uri):
-        # remove it
-        os.remove(uri)
-
     # three samples of big endian signed counts
     samples = [(1, -1), (2, -2), (300, -300)]
     # write them as a product
