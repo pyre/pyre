@@ -30,7 +30,8 @@ class Gear(pyre.component, family="recipe.containers.parts.gear", implements=Par
     """
 
     # a setting
-    teeth = pyre.properties.int(default=12)
+    teeth = pyre.properties.int()
+    teeth.default = 12
 
 
 # a component with containers of parts
@@ -39,8 +40,9 @@ class Machine(pyre.component, family="recipe.containers.machine"):
     A machine with a list and a dict of parts
     """
 
-    # the containers
+    # a list of parts
     train = pyre.properties.list(schema=Part())
+    # and a dict of them
     spares = pyre.properties.dict(schema=Part())
 
 
@@ -59,9 +61,11 @@ def test():
     # the file with the state; it does not exist yet
     uri = pyre.primitives.path("recipe_containers.yaml")
 
-    # make some named parts, configured
+    # make a named part, configured
     first = Gear(name="recipe.containers.first", teeth=20)
+    # another
     second = Gear(name="recipe.containers.second", teeth=30)
+    # and one for the spares
     spare = Gear(name="recipe.containers.spare", teeth=40)
     # build a machine
     machine = Machine(name="recipe.containers.mill")
@@ -83,17 +87,21 @@ def test():
     assert section["spares"] == {"spare": "recipe.containers.parts.gear#recipe.containers.spare"}
     # each named part has a section of its own, with its settings
     assert recipe.section("recipe.containers.first") == {"teeth": 20}
+    # the second one too
     assert recipe.section("recipe.containers.second") == {"teeth": 30}
+    # and the spare
     assert recipe.section("recipe.containers.spare") == {"teeth": 40}
 
     # persist the machine
     machine.pyre_persist(uri=uri)
+    # open what was written
+    document = pyre.config.newYamlEditor(uri=uri)
     # the file holds the specifications, not the string form of the components
-    doc = pyre.config.newYamlEditor(uri=uri)
-    assert list(doc.get("recipe.containers.mill", "train")) == section["train"]
+    assert list(document.get("recipe.containers.mill", "train")) == section["train"]
     # a second machine, configured by what the first one wrote
-    doc.set("recipe.containers.copy", value=doc.get("recipe.containers.mill"))
-    doc.save()
+    document.set("recipe.containers.copy", value=document.get("recipe.containers.mill"))
+    # written back to the file
+    document.save()
     # restoring is plain configuration
     pyre.loadConfiguration(str(uri))
     # build the copy
