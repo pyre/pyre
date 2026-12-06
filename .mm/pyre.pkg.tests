@@ -94,6 +94,16 @@ tests.pyre.pkg.db.folder_select.pre := tests.pyre.pkg.db.folder_select.clean
 tests.pyre.pkg.db.folder_select_escapes.pre := tests.pyre.pkg.db.folder_select_escapes.clean
 tests.pyre.pkg.db.folder_statements_refused.pre := tests.pyre.pkg.db.folder_statements_refused.clean
 tests.pyre.pkg.db.sqlite_commit.pre := tests.pyre.pkg.db.sqlite_commit.clean
+tests.pyre.pkg.config.persist.pre := tests.pyre.pkg.config.persist.clean
+tests.pyre.pkg.config.recipe_braces.pre := tests.pyre.pkg.config.recipe_braces.clean
+tests.pyre.pkg.config.recipe_containers.pre := tests.pyre.pkg.config.recipe_containers.clean
+tests.pyre.pkg.config.recipe_numbers.pre := tests.pyre.pkg.config.recipe_numbers.clean
+tests.pyre.pkg.config.recipe_text.pre := tests.pyre.pkg.config.recipe_text.clean
+tests.pyre.pkg.config.yaml_editor_save.pre := tests.pyre.pkg.config.yaml_editor_save.clean
+tests.pyre.pkg.framework.executive_guesses.pre := tests.pyre.pkg.framework.executive_guesses.clean
+tests.pyre.pkg.framework.fileserver_open_errors.pre := \
+    tests.pyre.pkg.framework.fileserver_open_errors.clean
+tests.pyre.pkg.primitives.path_touch.pre := tests.pyre.pkg.primitives.path_touch.clean
 
 
 # the {filesystem.local-make} test modifies the current directory, which creates race
@@ -105,8 +115,11 @@ tests.pyre.pkg.filesystem.local_make.pre := \
     tests.pyre.pkg.filesystem.local_open \
     tests.pyre.pkg.filesystem.zip \
     tests.pyre.pkg.filesystem.zip_open
-# and so does {filesystem.local_vanish}, which makes and removes a tree of its own there
-tests.pyre.pkg.filesystem.local_vanish.pre := $(tests.pyre.pkg.filesystem.local_make.pre)
+# and so does {filesystem.local_vanish}, which makes and removes a tree of its own there, and
+# expects to find none of it
+tests.pyre.pkg.filesystem.local_vanish.pre := \
+    $(tests.pyre.pkg.filesystem.local_make.pre) \
+    tests.pyre.pkg.filesystem.local_vanish.clean
 
 
 # special cases
