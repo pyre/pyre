@@ -39,7 +39,7 @@ order it must happen, with the reason for each step and how to check it.
 
    - `bin/mm`: `_pyre_release`
    - `bin/merlin`: `release`
-   - `configure`: `release`
+   - `configure`: `_pyre_release`
 
    All of them must name the tag about to be created. The pins cannot be verified until the
    release exists, so this is the one place a version is written ahead of the tag.
