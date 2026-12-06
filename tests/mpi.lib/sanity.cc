@@ -36,7 +36,7 @@ main(int argc, char * argv[])
     channel.deactivate();
 
     // and say something
-    channel << pyre::journal::at() << "[" << wrank << "/" << wsize << "]: hello world!"
+    channel << pyre::journal::here() << "[" << wrank << "/" << wsize << "]: hello world!"
             << pyre::journal::endl;
 
     // finalize mpi
