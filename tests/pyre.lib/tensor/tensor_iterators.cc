@@ -51,7 +51,7 @@ main(int argc, char * argv[])
     channel << pyre::journal::newline;
 
     // flush
-    channel << pyre::journal::at() << pyre::journal::endl;
+    channel << pyre::journal::here() << pyre::journal::endl;
 
 
     // all done

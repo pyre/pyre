@@ -34,7 +34,7 @@ main(int argc, char * argv[])
     // scaling and addition combine to enlarge the shape by two margins
     constexpr shape_t grown = base + 2 * margin;
     // show me
-    channel << pyre::journal::at() << "base: " << base << pyre::journal::newline
+    channel << pyre::journal::here() << "base: " << base << pyre::journal::newline
             << "margin: " << margin << pyre::journal::newline << "grown: " << grown
             << pyre::journal::endl;
 

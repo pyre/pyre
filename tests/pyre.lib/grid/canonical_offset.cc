@@ -33,7 +33,7 @@ main(int argc, char * argv[])
     // lay it out canonically at the origin
     constexpr canonical_t packing { shape };
     // show me
-    channel << pyre::journal::at() << "shape: " << packing.shape() << pyre::journal::newline
+    channel << pyre::journal::here() << "shape: " << packing.shape() << pyre::journal::newline
             << "strides: " << packing.strides() << pyre::journal::newline
             << "cells: " << packing.cells() << pyre::journal::endl;
 
@@ -48,7 +48,7 @@ main(int argc, char * argv[])
         corner.begin(), corner.end(), packing.strides().begin(),
         canonical_t::difference_type { 0 });
     // show me
-    channel << pyre::journal::at() << "corner: " << corner << pyre::journal::newline
+    channel << pyre::journal::here() << "corner: " << corner << pyre::journal::newline
             << "offset: " << packing.offset(corner) << pyre::journal::newline
             << "inner product: " << expected << pyre::journal::endl;
     // the two must agree, and neither may have wrapped

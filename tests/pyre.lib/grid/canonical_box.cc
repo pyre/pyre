@@ -41,7 +41,7 @@ main(int argc, char * argv[])
     // extract it
     constexpr auto box = packing.box(base, tile);
     // show me
-    channel << pyre::journal::at() << "box shape: " << box.shape() << pyre::journal::newline
+    channel << pyre::journal::here() << "box shape: " << box.shape() << pyre::journal::newline
             << "box origin: " << box.origin() << pyre::journal::newline
             << "box strides: " << box.strides() << pyre::journal::endl;
 
@@ -62,7 +62,7 @@ main(int argc, char * argv[])
         // name the cell
         auto idx = *it;
         // show me
-        channel << pyre::journal::at() << "  " << idx << " -> " << box.offset(idx)
+        channel << pyre::journal::here() << "  " << idx << " -> " << box.offset(idx)
                 << pyre::journal::newline;
         // the sub-box addresses the very cell the parent does
         assert((box.offset(idx) == packing.offset(idx)));

@@ -64,7 +64,7 @@ main(int argc, char * argv[])
             // and the same cell in the parent's, with the pinned axis put back
             auto full = index_t { i, 1, k };
             // show me
-            channel << pyre::journal::at() << "  " << flat << " -> " << plane[flat] << " vs "
+            channel << pyre::journal::here() << "  " << flat << " -> " << plane[flat] << " vs "
                     << full << " -> " << grid[full] << pyre::journal::newline;
             // the two routes must arrive at the same cell
             assert((plane[flat] == grid[full]));

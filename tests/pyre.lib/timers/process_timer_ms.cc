@@ -48,7 +48,7 @@ main()
     // and show me
     channel
         // where
-        << pyre::journal::at()
+        << pyre::journal::here()
         // show me the sum
         << "sum: " << sum
         << pyre::journal::newline

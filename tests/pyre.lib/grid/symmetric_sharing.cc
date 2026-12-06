@@ -60,7 +60,7 @@ main(int argc, char * argv[])
         // where it lands
         auto off = packing.offset(idx);
         // show me
-        channel << pyre::journal::at() << "  " << idx << " -> " << off << pyre::journal::newline;
+        channel << pyre::journal::here() << "  " << idx << " -> " << off << pyre::journal::newline;
         // the offset addresses a genuine stored cell
         assert((off >= 0 && off < packing.cells()));
         // sorting the coordinates cannot change where the index lands

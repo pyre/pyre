@@ -92,7 +92,7 @@ main(int argc, char * argv[])
         (window[probe]
          == static_cast<mosaic_t::value_type>(packing.tileOrdinal(packing.tileOf(probe)))));
     // show me
-    channel << pyre::journal::at() << "window: " << store.uri() << pyre::journal::endl;
+    channel << pyre::journal::here() << "window: " << store.uri() << pyre::journal::endl;
 
     // reclaiming the working set is letting the window go out of scope, or handing pages back
     // one at a time with {release}; the next window is a fresh mosaic

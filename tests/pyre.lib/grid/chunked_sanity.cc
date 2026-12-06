@@ -33,7 +33,7 @@ main(int argc, char * argv[])
     // dice the box
     constexpr chunked_t packing { shape, tile };
     // show me
-    channel << pyre::journal::at() << "shape: " << packing.shape() << pyre::journal::newline
+    channel << pyre::journal::here() << "shape: " << packing.shape() << pyre::journal::newline
             << "tile: " << packing.tileShape() << pyre::journal::newline
             << "tiles: " << packing.tiles() << pyre::journal::newline
             << "cells: " << packing.cells() << pyre::journal::endl;

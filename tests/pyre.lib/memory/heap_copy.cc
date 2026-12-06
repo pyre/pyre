@@ -22,7 +22,7 @@ initialize(heap_t block)
     // make a channel
     pyre::journal::debug_t channel("pyre.memory.heap");
     // show me
-    channel << pyre::journal::at() << "initialize: got a block at " << block.data()
+    channel << pyre::journal::here() << "initialize: got a block at " << block.data()
             << pyre::journal::endl;
 
     // pick a value
@@ -52,7 +52,7 @@ main(int argc, char * argv[])
     // make a block on the heap
     heap_t block(cells);
     // show me
-    channel << pyre::journal::at() << "main: made a block at " << block.data()
+    channel << pyre::journal::here() << "main: made a block at " << block.data()
             << pyre::journal::endl;
 
     // send it to the initializer
