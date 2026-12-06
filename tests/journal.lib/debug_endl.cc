@@ -23,7 +23,7 @@ main()
     channel.device<pyre::journal::trash_t>();
 
     // try injecting something into the channel
-    channel << pyre::journal::at() << pyre::journal::note("time", "now") << "    hello world!"
+    channel << pyre::journal::here() << pyre::journal::note("time", "now") << "    hello world!"
             << pyre::journal::endl;
 
     // verify that the buffer is empty

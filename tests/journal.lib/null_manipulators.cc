@@ -19,7 +19,7 @@ main()
     // inject the manipulators
     channel
         // location
-        << pyre::journal::at()
+        << pyre::journal::here()
         // notes
         << pyre::journal::note("time", "now")
         // message
