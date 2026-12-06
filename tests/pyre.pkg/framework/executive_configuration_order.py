@@ -20,7 +20,6 @@ def test() -> None:
     """
     # support
     import os
-    import shutil
     import pyre
 
     # get the executive
@@ -30,16 +29,14 @@ def test() -> None:
 
     # the products go in a scratch folder named after me
     scratch = "executive_configuration_order.scratch"
-    # start clean
-    shutil.rmtree(scratch, ignore_errors=True)
     # the folder of a package, which ships its configuration in its private folder
     shipped = os.path.join(scratch, "shipped")
     # and the working folder, with a raw file
     local = os.path.join(scratch, "local")
     # make the private folder of the package
-    os.makedirs(os.path.join(shipped, "ordering"))
+    os.makedirs(os.path.join(shipped, "ordering"), exist_ok=True)
     # and the working folder
-    os.makedirs(local)
+    os.makedirs(local, exist_ok=True)
 
     # the package ships a setting that gets overridden, and one that doesn't
     with open(os.path.join(shipped, "ordering", "ordering.yaml"), "w") as stream:
