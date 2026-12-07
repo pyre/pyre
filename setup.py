@@ -8,6 +8,8 @@
 
 # external
 import os
+import sysconfig
+
 import pybind11
 import setuptools
 import skbuild
@@ -43,13 +45,15 @@ cmakeVersion = pyreVersion.split("+")[0].split(".dev")[0]
 # where cmake installs the python packages, relative to its prefix: the same {packages}
 # folder the sources live in and mm installs to. scikit-build matches what cmake installs
 # against the source folder of each declared package, and merges a match into the package at
-# the root of the wheel, which pip installs into {site-packages}; anything else goes to the
-# wheel's data tree. the extension modules must be merged this way, because the wheel repair
-# tools, {delocate} and {auditwheel}, compute the paths from the extensions to the shared
-# libraries they bundle against the wheel's own layout: spelled as
-# {lib/pythonX.Y/site-packages}, the packages sat seven levels down in the data tree, and the
-# installed extensions looked for their libraries seven levels above {site-packages}
+# the root of the wheel, which pip installs into {site-packages}; anything else, the libraries
+# among them, goes to the wheel's data tree, which pip installs at the root of the environment.
+# the extension modules belong in the packages, so they are installed in this folder and
+# nowhere else
 packageDir = "packages"
+
+# where pip puts the packages, relative to the root of the data tree; cmake points the
+# extension modules at the libraries from there, rather than from the folder it installs them in
+finalPackageDir = os.path.relpath(sysconfig.get_path("platlib"), sysconfig.get_path("data"))
 
 # the python packages, as the {[tool.setuptools.packages.find]} table in {pyproject.toml}
 # declares them; scikit-build classifies what cmake installs by this list, not by the table:
@@ -72,8 +76,10 @@ skbuild.setup(
         f"-Dpybind11_DIR={pybind11.get_cmake_dir()}",
         # pyre version, in case the build happens outside the git repo
         f"-DPYRE_VERSION={cmakeVersion}",
-        # put packages in {site-packages}
+        # install the packages where scikit-build looks for them
         f"-DPYRE_DEST_PACKAGES={packageDir}",
+        # and tell cmake where they end up
+        f"-DPYRE_FINAL_PACKAGES={finalPackageDir}",
         # a wheel carries no tests, so building them only costs time, and a test may need a newer
         # platform than the wheel targets, e.g. {std::filesystem} on macOS before 10.15
         "-DPYRE_BUILD_TESTING=OFF",
