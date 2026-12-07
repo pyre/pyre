@@ -33,11 +33,12 @@ public:
     // metamethods
 public:
     // build a point from the parts of its storage; copies and moves of points are left to the
-    // members below
+    // members below; the constraint spells the class out, as the definition does, so that every
+    // compiler takes the two for the same constraint
     template <typename... argT>
-        requires(
-            not(sizeof...(argT) == 1
-                and (std::is_same_v<std::remove_cvref_t<argT>, self_type> and ...)))
+        requires(not(
+            sizeof...(argT) == 1
+            and (std::is_same_v<std::remove_cvref_t<argT>, pyre::geometry::Point<spaceT>> and ...)))
     constexpr explicit Point(argT &&... args);
 
     // the rest

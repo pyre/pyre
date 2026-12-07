@@ -31,11 +31,13 @@ public:
 
     // metamethods
 public:
-    // build a brick from its corners; copies and moves of bricks are left to the members below
+    // build a brick from its corners; copies and moves of bricks are left to the members below;
+    // the constraint spells the class out, as the definition does, so that every compiler takes
+    // the two for the same constraint
     template <typename... cornerT>
-        requires(
-            not(sizeof...(cornerT) == 1
-                and (std::is_same_v<std::remove_cvref_t<cornerT>, self_type> and ...)))
+        requires(not(
+            sizeof...(cornerT) == 1
+            and (std::is_same_v<std::remove_cvref_t<cornerT>, pyre::geometry::Brick<dim, nodeT>> and ...)))
     inline Brick(cornerT... corner);
 
     // the rest
