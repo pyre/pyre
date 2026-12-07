@@ -33,6 +33,15 @@ jobs:
       - name: build the artifact
         run: pipx run build --sdist
 
+      - name: check the bindings of an install
+        run: |
+          # install the source distribution in a fresh environment, the way pip users do
+          python -m venv ${{runner.temp}}/sdist
+          ${{runner.temp}}/sdist/bin/pip install dist/*.tar.gz
+          # and check its bindings from outside the source tree, before anything is uploaded
+          cd ${{runner.temp}}
+          ${{runner.temp}}/sdist/bin/python ${{github.workspace}}/etc/ci/bindings.py
+
       - name: archive
         uses: actions/upload-artifact@v7
         with:
