@@ -6,14 +6,16 @@
 # (c) 1998-2026 all rights reserved
 
 
-# external
+# externals
 import os
 import sysconfig
 
+# the build tools
 import pybind11
 import setuptools
 import skbuild
 
+# and the version tool
 from setuptools_scm import get_version
 
 
@@ -22,18 +24,25 @@ def version() -> str:
     Resolve the package version from the git tag, falling back to the sdist
     metadata when the build happens outside a git checkout.
     """
+    # attempt to
     try:
-        # a checkout knows its tag, and a tarball made by git archive carries it in
+        # ask git: a checkout knows its tag, and a tarball made by git archive carries it in
         # .git_archival.txt
         return get_version(root=".", relative_to=__file__, local_scheme="no-local-version")
+    # if neither is available
     except LookupError:
-        # neither: we are building from an sdist, where setuptools_scm has already
-        # recorded the version in the PKG-INFO it generated
+        # we are building from an sdist, where setuptools_scm has already recorded the version
+        # in the PKG-INFO it generated
         info = os.path.join(os.path.dirname(os.path.abspath(__file__)), "PKG-INFO")
+        # open it
         with open(info) as stream:
+            # go through its lines
             for line in stream:
+                # until the one that records the version
                 if line.startswith("Version:"):
+                    # and hand it off
                     return line.split(":", 1)[1].strip()
+        # a PKG-INFO without a version leaves nothing to fall back on
         raise
 
 
