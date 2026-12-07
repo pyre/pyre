@@ -52,14 +52,25 @@ function(pyre_destinationInit)
   # create variables to hold the roots in the install directory
   set(PYRE_DEST_INCLUDE ${CMAKE_INSTALL_INCLUDEDIR} PARENT_SCOPE)
   set(PYRE_DEST_SHARE ${CMAKE_INSTALL_PREFIX}/share PARENT_SCOPE)
+  # the python packages are installed in {packages}, unless the caller says otherwise
   if(NOT DEFINED PYRE_DEST_PACKAGES)
       set(PYRE_DEST_PACKAGES packages CACHE STRING
           "Python package install location, absolute or relative to install prefix")
   endif()
-  # Translate to unconditional absolute path
+  # as an absolute path
   get_filename_component(PYRE_DEST_FULL_PACKAGES ${PYRE_DEST_PACKAGES} ABSOLUTE
                          BASE_DIR ${CMAKE_INSTALL_PREFIX})
   set(PYRE_DEST_FULL_PACKAGES ${PYRE_DEST_FULL_PACKAGES} PARENT_SCOPE)
+  # the packages stay where they are installed, unless a packager moves them afterwards, as
+  # scikit-build does when it merges them into {site-packages} and sends the libraries to {lib}
+  if(NOT DEFINED PYRE_FINAL_PACKAGES)
+      set(PYRE_FINAL_PACKAGES ${PYRE_DEST_PACKAGES} CACHE STRING
+          "Python package final location, absolute or relative to install prefix")
+  endif()
+  # as an absolute path
+  get_filename_component(PYRE_FINAL_FULL_PACKAGES ${PYRE_FINAL_PACKAGES} ABSOLUTE
+                         BASE_DIR ${CMAKE_INSTALL_PREFIX})
+  set(PYRE_FINAL_FULL_PACKAGES ${PYRE_FINAL_FULL_PACKAGES} PARENT_SCOPE)
   # all done
 endfunction(pyre_destinationInit)
 
@@ -90,6 +101,16 @@ function(pyre_installBinary target destination)
   # find the directory the binary is installed in
   cmake_path(ABSOLUTE_PATH destination BASE_DIRECTORY "${CMAKE_INSTALL_PREFIX}" NORMALIZE
              OUTPUT_VARIABLE home)
+  # a binary installed among the python packages ends up wherever the packages do
+  cmake_path(IS_PREFIX PYRE_DEST_FULL_PACKAGES "${home}" NORMALIZE packaged)
+  if(packaged)
+    # so find its place among the packages
+    cmake_path(RELATIVE_PATH home BASE_DIRECTORY "${PYRE_DEST_FULL_PACKAGES}"
+               OUTPUT_VARIABLE place)
+    # and move it to the same place in their final location
+    cmake_path(APPEND PYRE_FINAL_FULL_PACKAGES "${place}" OUTPUT_VARIABLE home)
+    cmake_path(NORMAL_PATH home)
+  endif()
   # a relative path survives a move only when both ends of it move with the prefix
   cmake_path(IS_PREFIX CMAKE_INSTALL_PREFIX "${home}" NORMALIZE homeMoves)
   cmake_path(IS_PREFIX CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_FULL_LIBDIR}" NORMALIZE
