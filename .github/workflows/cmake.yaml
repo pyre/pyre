@@ -170,7 +170,7 @@ jobs:
           echo " -- moving the prefix"
           mv ${prefix} ${moved}
           echo " -- loading every extension module from its new location"
-          python${pythonVersion} ${{github.workspace}}/pyre/etc/ci/relocation.py ${moved}
+          python${pythonVersion} ${{github.workspace}}/pyre/etc/ci/bindings.py ${moved}
         env:
           prefix: ${{runner.temp}}/install
           moved: ${{runner.temp}}/moved
