@@ -108,10 +108,12 @@ where = ["packages"]
 include = ["pyre*", "journal*", "merlin*", "mpi*", "gsl*", "survey*", "cuda*"]
 namespaces = false
 
-# wheel test
+# wheel builds
+[tool.cibuildwheel]
+# the wheels are for the platforms we publish: linux with glibc, and macOS
+skip = "*-musllinux_*"
 # each wheel, installed in a fresh environment, must publish its bindings, and its extension
 # modules must load the one copy of our libraries that it installs there
-[tool.cibuildwheel]
 test-command = "python {project}/etc/ci/bindings.py"
 
 # wheel repair
