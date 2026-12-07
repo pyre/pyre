@@ -86,20 +86,24 @@ order it must happen, with the reason for each step and how to check it.
    probes the host's package manager, which fails when the manager itself is broken, e.g.
    macports awaiting `port migrate` after an OS upgrade.
 
-5. **The pip path builds.** The release workflows have no pull request gate (`pr-pypi` is
-   disabled), so prove the path by hand before tagging:
+5. **The pip path builds.** The pull request gate `pr-pypi` builds a wheel for macOS and one
+   for linux, and the sdist; `cibuildwheel` installs each wheel in a fresh environment, the sdist
+   job installs the sdist in another, and both run `etc/ci/bindings.py` there. Prove the path by
+   hand as well before tagging:
 
    - `python -m build --sdist` from a clean checkout produces `dist/pyre-*.tar.gz`
-   - `pip wheel --no-deps dist/pyre-*.tar.gz` builds a wheel from that sdist, which is what pip
-     does on a host without a matching wheel
+   - **the sdist installs with its bindings.** `etc/release/wheel-check.sh` takes the sdist as
+     well as a wheel: pip builds it in a fresh environment, as it does on a host without a
+     matching wheel, and the check fails unless `pyre.libpyre` and `journal.libjournal` are
+     loaded. pyre imports without its bindings, quietly, so an install that cannot find its
+     libraries looks healthy until the bindings are checked
    - **the repaired wheel installs and imports.** Run the repair tool `cibuildwheel` runs,
-     `delocate-wheel` on macOS or `auditwheel repair` on Linux, on that wheel; install the
-     result into a fresh environment that has no pyre; and import `pyre`, `journal`, and
-     `pyre.h5`, checking that `pyre.libpyre`, `journal.libjournal`, and `pyre.h5.libh5` are
-     not `None`. The repair tools rewrite the paths from the extension modules to the bundled
-     shared libraries against the wheel's layout, and a wheel whose layout misleads them
-     imports the pure python package and fails at the first extension, which is what every
-     v1.13.0 wheel did; nothing short of installing the repaired wheel catches it
+     `delocate-wheel` on macOS or `auditwheel repair` on Linux, with the options in
+     `pyproject.toml`, on a wheel built from that sdist; install the result into a fresh
+     environment that has no pyre; and run `etc/ci/bindings.py` there, and check that
+     `pyre.h5.libh5` is not `None`. The repair tools leave `libpyre` and `libjournal` out of the
+     wheel's bundle: the wheel installs them in the `lib` folder of the environment, and the
+     extension modules, and anything else built against that folder, share that one copy
    - **a tarball made by `git archive` knows its version.** The tarball GitHub offers for the
      tag, which conda-forge builds from, has no `.git`, and `setuptools_scm` takes the version
      from the entries git filled into `.git_archival.txt`. Make one, extract it, and ask
@@ -126,7 +130,9 @@ order it must happen, with the reason for each step and how to check it.
      with `gh run download <run> -n pyre-wheels-cp313-manylinux_x86_64`, and check each on a
      machine of its kind with `etc/release/wheel-check.sh {wheel} {python} {c++ compiler}`: in a
      fresh environment it imports every compiled extension the wheel ships, reports the bindings
-     the packages publish and which implementation of the journal answers, makes a project with
+     the packages publish and which implementation of the journal answers, checks with
+     `etc/ci/bindings.py` that the extensions load one copy of each of our libraries, from the
+     `lib` folder of the environment, makes a project with
      `smith.pyre` from the templates, and builds and runs a toy against the headers and libraries
      the wheel installs
    - the `pypi-testpypi` workflow (`workflow_dispatch`, `ref: main`) uploads an sdist to
@@ -258,7 +264,8 @@ order it must happen, with the reason for each step and how to check it.
     files, and that `pip install pyre==X.Y.Z` in a fresh environment installs a wheel that
     imports with its extensions loaded, on at least one platform: `pip download pyre==X.Y.Z
     --no-deps` fetches the wheel for the host, and `etc/release/wheel-check.sh` runs the same
-    checks on it as on the rehearsal. A wheel cell that fails
+    checks on it as on the rehearsal. Check the sdist the same way, on macOS and on linux: `pip
+    download pyre==X.Y.Z --no-deps --no-binary :all:` fetches it. A wheel cell that fails
     leaves the others in place; fix the cell and rerun the workflow by hand
     (`workflow_dispatch`); the uploads skip files already present. A wheel that uploaded but
     does not work cannot be replaced under its name: delete the file on pypi.org (each file
