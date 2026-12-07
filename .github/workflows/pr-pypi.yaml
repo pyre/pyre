@@ -55,8 +55,23 @@ jobs:
           # the whole history, so {setuptools_scm} can see the tag that names the version
           fetch-depth: 0
 
+      - name: set up python
+        uses: actions/setup-python@v7
+        with:
+          # the floor
+          python-version: "3.12"
+
       - name: build sdist
         run: pipx run build --sdist
+
+      - name: check the bindings of an install
+        run: |
+          # install the source distribution in a fresh environment, the way pip users do
+          python -m venv ${{runner.temp}}/sdist
+          ${{runner.temp}}/sdist/bin/pip install dist/*.tar.gz
+          # and check its bindings from outside the source tree
+          cd ${{runner.temp}}
+          ${{runner.temp}}/sdist/bin/python ${{github.workspace}}/etc/ci/bindings.py
 
       - uses: actions/upload-artifact@v7
         with:
