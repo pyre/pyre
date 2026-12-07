@@ -6,15 +6,18 @@
 # (c) 1998-2026 all rights reserved
 
 
-# check what a pyre wheel delivers, in a throwaway environment that holds nothing but python: the
-# compiled extensions it ships and the bindings the packages publish, which implementation of the
-# journal answers, the templates {smith.pyre} uses, and a toy built against the headers and the
-# libraries it installs
+# check what a pyre wheel or source distribution delivers, in a throwaway environment that holds
+# nothing but python: the compiled extensions it ships and the bindings the packages publish, the
+# one copy of each of our libraries they load, which implementation of the journal answers, the
+# templates {smith.pyre} uses, and a toy built against the headers and the libraries it installs
 #
-#   usage: wheel-check.sh {wheel} {python version} {c++ compiler}
+#   usage: wheel-check.sh {wheel or sdist} {python version} {c++ compiler}
 #
-# the environment is made and removed with micromamba
+# the environment is made and removed with micromamba; pip builds a source distribution with the
+# compilers cmake finds on the path, unless {CC} and {CXX} name them
 
+# the checks that live next to this one
+here="$(cd "$(dirname "$0")" && pwd)"
 # the wheel, with its full path, since the checks run elsewhere
 wheel="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 # the interpreter it is for
@@ -27,6 +30,17 @@ env="pyre-wheelcheck-$$"
 scratch="$(mktemp -d)"
 # micromamba, wherever this machine keeps it
 mm="$(command -v micromamba || echo "$HOME/.local/bin/micromamba")"
+
+# leave nothing behind, however the checks end
+cleanup() {
+    # remove the scratch area
+    cd /
+    rm -rf "$scratch"
+    # and the environment, if it was made
+    "$mm" env remove -y -q -n "$env" >/dev/null 2>&1 && echo "removed $env"
+}
+# when the script exits
+trap cleanup EXIT
 
 # make the environment, with nothing but python and pip
 "$mm" create -y -q -n "$env" -c conda-forge "python=$python" pip >/dev/null || exit 1
@@ -91,6 +105,18 @@ print(f"pyre.prefix: {pyre.prefix}")
 print(f"templates: {templates} {'present' if templates.is_dir() else 'MISSING'}")
 EOF
 
+# the bindings must be published, and loaded with one copy of each of our libraries, from the
+# {lib} folder of the environment
+if env -u PYTHONPATH "$mm" run -n "$env" python "$here/../ci/bindings.py" >bindings.log 2>&1; then
+    # say so
+    echo "bindings: published, with one copy of each library, from the environment"
+# otherwise
+else
+    # show why not
+    echo "bindings: FAILED"
+    cat bindings.log
+fi
+
 # make a project from the templates
 env -u PYTHONPATH "$mm" run -n "$env" smith.pyre --project.name=toy >smith.log 2>&1
 # smith commits and tags the project only after it has generated every file, so the tag is how
@@ -135,13 +161,6 @@ else
     echo "toy: FAILED to build"
     tail -5 cxx.log
 fi
-
-# remove the scratch area
-cd /
-rm -rf "$scratch"
-# and the environment
-"$mm" env remove -y -q -n "$env" >/dev/null
-echo "removed $env"
 
 
 # end of file
