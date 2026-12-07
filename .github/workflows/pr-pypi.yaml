@@ -7,7 +7,7 @@
 
 name: pr-pypi
 
-# publish when a (published) GitHub Release is created, use the following:
+# build the wheels and the sdist of every pull request, and again when a release is published
 on:
   pull_request:
   release:
@@ -25,6 +25,8 @@ jobs:
     name: build wheel on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
+      # every platform runs to the end, so a failure on one leaves the others' results standing
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-15]
         python: [cp312]
