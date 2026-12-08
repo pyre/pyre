@@ -16,16 +16,17 @@ class Section(EventContainer):
     """
 
     # public data
-    name = None
-    family = None
+    name = None  # my name, split into its levels
+    family = None  # the family of the instances i configure, if i am conditional
 
     # interface
     def assignment(self, event):
         """
         Process an unconditional assignment
         """
-        # unpack my state
+        # unpack my state: my name
         name = self.name
+        # and my family
         family = self.family
         # if i have both a name and a family
         if name and family:
@@ -35,6 +36,7 @@ class Section(EventContainer):
             # the actual trait which will receive the value, and the namespace within which
             # this assignment takes place
             key = event.key[-1:]
+            # and the namespace of the assignment
             namespace = name + event.key[:-1]
             # make a conditional assignment
             assignment = self.events.ConditionalAssignment(
@@ -60,8 +62,9 @@ class Section(EventContainer):
         """
         Process a conditional assignment
         """
-        # unpack my state
+        # unpack my state: my name
         name = self.name
+        # and my family
         family = self.family
 
         # adjust the event namespace
@@ -84,9 +87,11 @@ class Section(EventContainer):
         """
         # first, my regular assignments
         for event in self.assignments:
+            # hand each one to my parent
             parent.assignment(event)
         # and then my conditionals
         for event in self.conditionalAssignments:
+            # hand each one to my parent
             parent.conditionalAssignment(event)
         # all done
         return
@@ -95,18 +100,29 @@ class Section(EventContainer):
     def __init__(self, token, **kwds):
         # chain up
         super().__init__(**kwds)
-        # get my tag and split it on the fragment marker
-        spec = (tag.strip() for tag in token.lexeme.split("#"))
-        # and extract the scope levels from each one
-        spec = tuple(tag.split(".") for tag in spec)
+        # get my tag
+        tag = token.lexeme.strip()
+        # and split it on the fragment marker
+        spec = tag.split(self.fragmentSeparator)
+        # a tag names at most one family
+        if len(spec) > 2:
+            # so more than one marker is a problem
+            self.problems.append(
+                f"the section {tag!r} has more than one {self.fragmentSeparator!r}"
+            )
+            # and only the first two parts are kept, so the rest of the file can be read
+            spec = spec[:2]
+        # extract the scope levels from each part
+        spec = [self.levels(name=part) for part in spec]
         # if there is only one part to this specification
         if len(spec) == 1:
             # it's my name
             self.name = spec[0]
             # and i have no family
             self.family = []
+        # otherwise
         else:
-            # unpack a pair; anything else is now an error
+            # the family comes first, and the name follows it
             self.family, self.name = spec
 
         # all done

@@ -12,11 +12,16 @@ from ..Codec import Codec
 # class declaration
 class Config(Codec):
     """
-    This package contains the implementation of the {pfg} reader and writer
+    The reader of {pfg} configuration files; files in this format are written by the {pfg}
+    mill of {pyre.weaver}
     """
 
     # constants
     encoding = "pfg"
+    # the value that leaves a trait unset
+    unset = "!"
+    # the character that makes the one after it literal
+    escape = "\\"
 
     # interface
     @classmethod

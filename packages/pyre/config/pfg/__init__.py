@@ -6,7 +6,7 @@
 
 
 """
-This package contains the implementation of the {pfg} reader and writer
+This package contains the implementation of the {pfg} reader
 """
 
 # access to the codec
