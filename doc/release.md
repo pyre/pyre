@@ -59,6 +59,9 @@ order it must happen, with the reason for each step and how to check it.
    git grep -nE "vPREV|vPREVPREV"
    ```
 
+   The sweep comes back empty before the tag. A pin that names the release before the previous
+   one means an earlier walk skipped this item, and it moves with the others.
+
    The make engine under `share/mm`, which the boot bundle's installer and every build from a
    release tarball use, matches the engine on the `main` branch of the `mm` repository, `make`
    there, except for the banner in `mm/rules.mm`, which names merlin; `mm` cuts a release of its
