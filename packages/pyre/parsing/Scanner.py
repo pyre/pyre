@@ -29,9 +29,9 @@ class Scanner(metaclass=Lexer):
     from .InputStream import InputStream as pyre_inputStream
 
     # the default tokens; all scanners have these
-    start = pyre_token()
-    finish = pyre_token()
-    whitespace = pyre_token(pattern=r"\s+")
+    start = pyre_token()  # the beginning of the source
+    finish = pyre_token()  # the end of the source
+    whitespace = pyre_token(pattern=r"\s+")  # blanks between tokens
 
     # interface
     def pyre_tokenize(self, uri, stream, client):
@@ -60,10 +60,16 @@ class Scanner(metaclass=Lexer):
         recovering = False
         # until something special happens
         while True:
-            # get whatever tokens have accumulated in the cache
-            for token in cache:
-                # and send them off
-                client.send(token)
+            # go through whatever has accumulated in the cache, in the order it was found
+            for item in cache:
+                # faults are thrown at the client
+                if isinstance(item, self.ParsingError):
+                    # as errors
+                    client.throw(type(item), item)
+                # and tokens
+                else:
+                    # are sent to it
+                    client.send(item)
             # flush the cache
             cache.clear()
             # try to
@@ -78,14 +84,13 @@ class Scanner(metaclass=Lexer):
                 break
             # if a tokenization error occurred
             except self.TokenizationError as error:
-                # if this is the first time this
+                # if this error is not part of a fault that was reported already
                 if not recovering:
                     # invoke the downstream error handler
                     client.throw(self.TokenizationError, error)
-                    # go into error recovery mode
-                    recovering = True
-                # skip the current character
-                stream.column += 1
+                # skip past the text that could not be read, and learn whether the errors that
+                # follow are part of this one
+                recovering = self.pyre_recover(stream=stream)
                 # and try again
                 continue
 
@@ -139,12 +144,34 @@ class Scanner(metaclass=Lexer):
         # all done
         return self
 
+    def pyre_fault(self, fault):
+        """
+        Queue {fault} for my client, behind the tokens that are waiting for it; this is how a
+        fault found while the client is busy with a token, e.g. while it asks me to scan ahead,
+        reaches it once it is free, and in the right order
+        """
+        # do it
+        self.pyre_cache.append(fault)
+        # all done
+        return self
+
     def pyre_newline(self, stream):
         """
         Hook invoked when a new line of text is pulled from the input stream
         """
         # nothing to do by default
         return
+
+    def pyre_recover(self, stream):
+        """
+        Skip past the text at the current position of {stream}, which could not be converted
+        into a token, and return whether an error in the text that follows is part of the same
+        fault; by default, one character is skipped, and the fault lasts until a token is found
+        """
+        # skip the current character
+        stream.column += 1
+        # and stay in recovery mode
+        return True
 
     # helpers
     @coroutine
@@ -179,9 +206,9 @@ class Scanner(metaclass=Lexer):
     pyre_tokenizer = None  # the compiled regex constructed out the patterns of my tokens
 
     # tokenizing state
-    pyre_stream = None
-    pyre_client = None
-    pyre_cache = None  # the list of tokens that have been pushed back
+    pyre_stream = None  # the stream i am reading
+    pyre_client = None  # the recipient of my tokens
+    pyre_cache = None  # the tokens that have been pushed back, and the faults queued with them
 
 
 # end of file
