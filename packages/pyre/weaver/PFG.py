@@ -55,6 +55,26 @@ class PFG(LineMill):
         # easy
         return self.place(value)
 
+    def text(self, value):
+        """
+        Spell {value}, the text of a value, so that it reads back as it was: an unset value is
+        the marker the reader leaves unset, the marker itself is escaped, and so is every
+        semicolon, which would otherwise start a comment
+        """
+        # the reader knows the spelling of the format
+        from ..config.pfg import pfg
+
+        # an unset value
+        if value is None:
+            # is the marker
+            return pfg.unset
+        # the marker, as text
+        if value == pfg.unset:
+            # is escaped
+            return pfg.escape + pfg.unset
+        # anything else has its semicolons escaped
+        return value.replace(";", pfg.escape + ";")
+
     # the operators, which are handled as the schemata they are
     def _pyre_onOperator(self, node, **kwds):
         """
@@ -66,18 +86,35 @@ class PFG(LineMill):
     # the values of traits, which identify themselves to me through their schemata
     def _pyre_onSchema(self, schema, value, incognito=False, **kwds):
         """
-        Render {value} on one line, as the text of {schema}
+        Render {value} as the text of {schema}: on one line, or, when the text spans several,
+        as a block of lines below the name of its trait
         """
-        # get the text
-        entry = schema.string(value)
+        # get the text, spelled so it reads back
+        entry = self.text(value=schema.string(value))
         # an entry of a container
         if incognito:
             # is just its text
             yield self.value(value=entry)
             # and that's all
             return
-        # anything else is assigned to its trait
-        yield self.trait(name=schema.name, value=entry)
+        # split the text into its lines
+        lines = entry.splitlines()
+        # text that fits on one line
+        if len(lines) < 2:
+            # is assigned to its trait
+            yield self.trait(name=schema.name, value=entry)
+            # and that's all
+            return
+        # otherwise, the name goes on a line of its own
+        yield self.trait(name=schema.name, value="")
+        # and the text goes below it, one level deeper
+        self.indent()
+        # one line at a time
+        for line in lines:
+            # each in place
+            yield self.value(value=line)
+        # back to the level of the trait
+        self.outdent()
         # all done
         return
 
@@ -121,8 +158,8 @@ class PFG(LineMill):
         Render {value} by its specification, and add it to {workload} so its traits are
         rendered as well
         """
-        # a component is known by its specification
-        spec = None if value is None else value.pyre_spec
+        # a component is known by its specification, spelled so it reads back
+        spec = self.text(value=None if value is None else value.pyre_spec)
         # an entry of a container
         if incognito:
             # is just its specification
