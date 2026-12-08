@@ -20,11 +20,11 @@ class InputStream:
     from .exceptions import TokenizationError
 
     # public data
-    uri = None
-    stream = None
-    line = 0
-    column = 0
-    text = None
+    uri = None  # the name of my source
+    stream = None  # the text stream i read from
+    line = 0  # the number of the current line
+    column = 0  # my position on the current line
+    text = None  # the current line
 
     @property
     def locator(self):
@@ -47,8 +47,11 @@ class InputStream:
         match = tokenizer.match(self.text, pos=self.column)
         # if there is no match
         if not match:
-            # build an error descriptor
-            fault = self.TokenizationError(text=self.text[self.column :], locator=self.locator)
+            # build an error descriptor of the kind the {scanner} reports, showing the rest of
+            # the line without its line break
+            fault = scanner.TokenizationError(
+                text=self.text[self.column :].rstrip("\r\n"), locator=self.locator
+            )
             # and complain
             raise fault
 
