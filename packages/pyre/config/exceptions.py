@@ -9,6 +9,7 @@
 Definitions for all the exceptions raised by this package
 """
 
+# the exceptions of the framework this package builds on
 from ..framework.exceptions import FrameworkError, BadResourceLocatorError
 
 
@@ -96,6 +97,26 @@ class DecodingError(CodecError):
         super().__init__(**kwds)
         # save the errors in the input stream
         self.errors = errors
+        # all done
+        return
+
+
+class CharacterSetError(CodecError):
+    """
+    Exception raised when a configuration source is not text in the character set of its format
+    """
+
+    # public data
+    description = "{0.uri.uri!r}: this file is not {0.charset} text: {0.reason}"
+
+    # meta-methods
+    def __init__(self, charset, reason, **kwds):
+        # chain up
+        super().__init__(**kwds)
+        # save the character set the source was read in
+        self.charset = charset
+        # and what is wrong with the bytes
+        self.reason = reason
         # all done
         return
 

@@ -38,21 +38,13 @@ class Configurator:
 
         # initialize the pile of encountered errors
         errors = []
-        # get the address
-        address = uri.address
-        # deduce the encoding
-        encoding = address[address.rfind(".") + 1 :]
         # attempt to
         try:
             # find the appropriate reader
-            reader = self.codecs[encoding]
-        # if not there
-        except KeyError:
-            # build an error indicator
-            error = self.exceptions.UnknownEncodingError(
-                uri=uri, encoding=encoding, locator=locator
-            )
-            # add it to my pile
+            reader = self.reader(uri=uri, locator=locator)
+        # if there isn't one
+        except self.exceptions.UnknownEncodingError as error:
+            # add the error to my pile
             errors.append(error)
             # and get out of here
             return errors
@@ -60,9 +52,19 @@ class Configurator:
         # attempt to
         try:
             # convert the input source into a stream of events
-            events = reader.decode(uri, source, locator)
+            events = reader.decode(uri=uri, source=source, locator=locator)
         # if the source is malformed
         except reader.DecodingError as error:
+            # add it to my pile
+            errors.append(error)
+            # and get out of here, leaving all of its settings out
+            return errors
+        # if its bytes are not text in the character set of its format
+        except UnicodeDecodeError as error:
+            # build an error that says so
+            error = self.exceptions.CharacterSetError(
+                codec=reader, uri=uri, locator=locator, charset=error.encoding, reason=error.reason
+            )
             # add it to my pile
             errors.append(error)
             # and get out of here, leaving all of its settings out
@@ -92,6 +94,27 @@ class Configurator:
         # easy enough
         return self.codecs[encoding]
 
+    def reader(self, uri, locator):
+        """
+        Retrieve the codec that reads {uri}, from the extension of its address
+        """
+        # get the address
+        address = uri.address
+        # deduce the encoding
+        encoding = address[address.rfind(".") + 1 :]
+        # attempt to
+        try:
+            # find the appropriate reader
+            reader = self.codecs[encoding]
+        # if not there
+        except KeyError:
+            # complain
+            raise self.exceptions.UnknownEncodingError(
+                uri=uri, encoding=encoding, locator=locator
+            ) from None
+        # hand off the reader
+        return reader
+
     def register(self, codec):
         """
         Add {codec} to my registry
@@ -119,7 +142,6 @@ class Configurator:
         # loop over events
         for event in events:
             # process the event
-            # print("pyre.config.Configurator.configure:", event)
             event.identify(inspector=self, priority=priority)
         # all done
         return errors
@@ -268,6 +290,7 @@ class Configurator:
             for name, family in assignment.conditions:
                 # hash the conditions
                 name = nameserver.hash(name)
+                # and the family
                 family = nameserver.hash(family)
                 # if the hashed name matches the instance we are configuring
                 if name is key:
@@ -296,6 +319,7 @@ class Configurator:
         """
         Place my default settings in the global namespace
         """
+        # get the trait factories
         from ..traits import properties
 
         # get the nameserver
@@ -358,21 +382,25 @@ class Configurator:
         # add the {pml} codec
         from .pml import pml
 
+        # and register it under the name of its format
         index[pml.encoding] = pml
 
         # add the {cfg} codec
         from .cfg import cfg
 
+        # and register it under the name of its format
         index[cfg.encoding] = cfg
 
         # add the {pfg} codec
         from .pfg import pfg
 
+        # and register it under the name of its format
         index[pfg.encoding] = pfg
 
         # add the {yaml} codec
         from .yaml import yaml
 
+        # and register it under the name of its format
         index[yaml.encoding] = yaml
 
         # all done
