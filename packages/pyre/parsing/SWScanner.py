@@ -23,10 +23,10 @@ class SWScanner(Scanner):
     from .exceptions import IndentationError
 
     # tokens
-    pop = Scanner.pyre_token()
-    push = Scanner.pyre_token()
-    cdata = Scanner.pyre_token()
-    comment = Scanner.pyre_token(head=r"(?<!\\)#", pattern=".*", tail="$")
+    pop = Scanner.pyre_token()  # the end of a block
+    push = Scanner.pyre_token()  # the start of a block
+    cdata = Scanner.pyre_token()  # the text of a block that is read whole
+    comment = Scanner.pyre_token(head=r"(?<!\\)#", pattern=".*", tail="$")  # a comment
 
     # scanning event handlers
     def pyre_start(self):
@@ -52,6 +52,7 @@ class SWScanner(Scanner):
         token = self.pop(locator=self.pyre_stream.locator)
         # send a token for each open block
         for _ in blocks:
+            # by sending it to my client
             client.send(token)
         # reset my indentation level
         self.pyre_dent = 0
@@ -73,7 +74,7 @@ class SWScanner(Scanner):
             return
 
         # otherwise, figure out its indentation level
-        new = self.margin.match(text).end()
+        new = self.pyre_margin(text=text, locator=stream.locator)
         # and get my current level
         current = self.pyre_dent
 
@@ -123,25 +124,37 @@ class SWScanner(Scanner):
         token = self.pop(locator=locator)
         # get the stack of open blocks
         blocks = self.pyre_blocks
+        # and make a pile for the levels of the blocks this line closes, innermost first
+        closed = []
 
         # get the current dent
         dent = self.pyre_dent
         # until we run into the right block
         while column < dent:
             # mark the block as closed
-            yield token
-            # update the current dent by popping an open block
+            closed.append(dent)
+            # and step out to the level of the block that holds it
             dent = blocks.pop()
 
         # check that this brought us back to a consistent indentation level
         if dent != column:
             # and if not, build a description of the problem
             fault = self.IndentationError(locator=locator)
-            # and invoke the downstream error handler
-            self.pyre_client.throw(type(fault), fault)
+            # and queue it for my client, which may be busy with the token that asked me to
+            # scan ahead
+            self.pyre_fault(fault=fault)
+            # the line is taken to belong to the shallowest of the blocks it would have closed,
+            # which stays open, so the lines that follow are measured against a level that exists
+            blocks.append(dent)
+            # and becomes the current one
+            dent = closed.pop()
 
-        # push out to the right spot
-        self.pyre_dent = column
+        # step out to the right spot
+        self.pyre_dent = dent
+        # and mark each of the blocks that were closed
+        for _ in closed:
+            # with a token of its own
+            yield token
         # all done
         return
 
@@ -197,9 +210,10 @@ class SWScanner(Scanner):
                 # and go on
                 continue
             # otherwise, figure out its indentation level
-            new = self.margin.match(text).end()
+            new = self.pyre_margin(text=text, locator=stream.locator)
             # if it is not deep enough, we are done looking for the cdata block
             if new <= dent:
+                # so stop
                 break
             # otherwise, put the trimmed data on the payload
             data.append(trimmed)
@@ -222,11 +236,31 @@ class SWScanner(Scanner):
         # eliminate comments and whitespace and return what's left
         return self.comment.scanner.sub("", text).strip()
 
+    def pyre_margin(self, text, locator):
+        """
+        Measure the indentation of {text}, the line at {locator}; indentation is made of spaces,
+        and a margin that holds any other blank is reported, and measured all the same
+        """
+        # find the blanks at the start of the line
+        margin = self.margin.match(text).end()
+        # if any of them is not a space
+        if text[:margin].strip(" "):
+            # build a description of the problem
+            fault = self.IndentationError(
+                description="this line is indented with something other than spaces",
+                locator=locator,
+            )
+            # and queue it for my client, which may be busy with the token that asked me to
+            # scan ahead
+            self.pyre_fault(fault=fault)
+        # hand off the width of the margin
+        return margin
+
     pyre_dent = 0  # the current indentation level
     pyre_blocks = None  # the stack of open blocks
 
-    # my indentation scanner
-    margin = re.compile(r" *")  # only spaces; tabs are an error
+    # my indentation scanner: the blanks at the start of a line, of which only spaces are legal
+    margin = re.compile(r"[^\S\r\n]*")
 
 
 # end of file

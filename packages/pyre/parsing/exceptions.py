@@ -23,11 +23,11 @@ class ParsingError(FrameworkError):
 
 class IndentationError(ParsingError):
     """
-    Exception raised when the scanner detects an inconsistent indentation pattern in the source
+    Exception raised when the indentation of a line is inconsistent with the lines above it
     """
 
     # public data
-    description = "bad indentation"
+    description = "this line doesn't line up with any line above it"
 
 
 class SyntaxError(ParsingError):
