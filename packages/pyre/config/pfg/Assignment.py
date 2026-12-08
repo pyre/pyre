@@ -8,6 +8,9 @@
 # superclass
 from .Event import Event
 
+# the codec, which knows the spelling of the format
+from .Config import Config
+
 
 # the class that captures key-value bindings
 class Assignment(Event):
@@ -16,17 +19,35 @@ class Assignment(Event):
     """
 
     # public data
-    name = None
-    value = None
-    locator = None
+    name = None  # my key, split into its levels
+    value = None  # the value bound to it
+    locator = None  # where in the source i was found
+
+    # constants
+    unset = Config.unset  # the value that leaves a trait unset
+    escape = Config.escape  # the character that makes the one after it literal
 
     # handlers
     def bind(self, token):
         """
-        Extract my value from {token}
+        Extract my value from {token}, the lines of text that follow my equal sign
         """
-        # easy enough
-        self.value = "\n".join(token.lexeme)
+        # get the lines, which arrive without their comments and margins
+        lines = token.lexeme
+        # a value that is only the marker of an unset value
+        if lines == [self.unset]:
+            # leaves the trait unset
+            self.value = None
+            # and that's all
+            return
+        # a value that is only the escaped marker
+        if lines == [self.escape + self.unset]:
+            # is the marker itself, as text
+            self.value = self.unset
+            # and that's all
+            return
+        # anything else is text, with its escaped semicolons restored
+        self.value = "\n".join(line.replace(self.escape + ";", ";") for line in lines)
         # all done
         return
 
@@ -44,7 +65,7 @@ class Assignment(Event):
         # chain up
         super().__init__(**kwds)
         # extract my name
-        self.name = [fragment.strip() for fragment in token.lexeme.split(self.scopeSeparator)]
+        self.name = self.levels(name=token.lexeme)
         # save the source of the token
         self.locator = token.locator
         # all done
