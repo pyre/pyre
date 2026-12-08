@@ -26,15 +26,16 @@ class Zip(Filesystem):
     from .InfoZipFolder import InfoZipFolder
 
     # interface
-    def open(self, node, **kwds):
+    def open(self, node, mode="r", **kwds):
         """
-        Open the file associate with {node}
+        Open the file associated with {node}; its contents are always bytes, so {mode} may ask
+        for them explicitly, as "rb"
         """
         # get the node metadata
         metadata = self.vnodes[node]
         # and call the {zipfile} file factory, which accepts {ZipInfo} instances as well as
-        # archive data members
-        return self.zipfile.open(metadata.info, **kwds)
+        # archive data members, and spells reading bytes as "r"
+        return self.zipfile.open(metadata.info, mode=mode.replace("b", ""), **kwds)
 
     def discover(self, root=None, **kwds):
         """
