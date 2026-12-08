@@ -71,10 +71,11 @@ class Executive:
         uri = self.uri().coerce(uri)
         # attempt to
         try:
-            # ask the file server for the input stream
-            source = self.fileserver.open(uri=uri)
-            # print(f" -- found: {uri} ")
-        # if that fails
+            # find the codec that reads it
+            codec = self.configurator.reader(uri=uri, locator=locator)
+            # and ask it to open the source, since it knows how its files are read
+            source = codec.open(fileserver=self.fileserver, uri=uri)
+        # if either fails
         except self.PyreError as error:
             # record it
             self.recordConfigurationError(error=error)
@@ -269,12 +270,11 @@ class Executive:
         for root, filename, extension in scope:
             # build the {uri}
             uri = self.uri().coerce(f"{root}/{filename}.{extension}")
-            # show me
-            # print(f" ++ looking for '{uri}'")
             # attempt to
             try:
-                # ask the file server for the input stream
-                source = self.fileserver.open(uri=uri)
+                # ask the codec of the extension to open the source, since it knows how its
+                # files are read
+                source = cfg.codec(encoding=extension).open(fileserver=self.fileserver, uri=uri)
             # if there is no such file, the guess missed
             except self.fileserver.SourceNotFoundError as error:
                 # so file it with the other misses
