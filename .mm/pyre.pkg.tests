@@ -62,11 +62,15 @@ tests.pyre.pkg.config.persist.clean := persist-state.yaml
 tests.pyre.pkg.config.recipe_braces.clean := recipe_braces.yaml
 tests.pyre.pkg.config.recipe_text.clean := recipe_text.yaml
 tests.pyre.pkg.weaver.pfg_roundtrip.clean := pfg_roundtrip.pfg
+tests.pyre.pkg.weaver.pfg_roundtrip_escapes.clean := pfg_roundtrip_escapes.pfg
+tests.pyre.pkg.config.pfg_bom.clean := pfg_bom.pfg
+tests.pyre.pkg.config.configurator_charset.clean := configurator_charset.pfg
 tests.pyre.pkg.framework.executive_guesses.clean := executive_guesses.scratch
 tests.pyre.pkg.framework.executive_configuration_order.clean := executive_configuration_order.scratch
 tests.pyre.pkg.framework.executive_configuration_order_user.clean := executive_configuration_order_user.scratch
 tests.pyre.pkg.framework.fileserver_open_errors.clean := fileserver_open_errors.scratch
 tests.pyre.pkg.filesystem.zip_open.clean := zip_open.zip
+tests.pyre.pkg.filesystem.zip_open_bytes.clean := zip_open_bytes.zip
 tests.pyre.pkg.envi.extras.clean := extras.log
 tests.pyre.pkg.envi.datatype_unknown.clean := datatype_unknown.log
 tests.pyre.pkg.schemata.mappings_text.clean := mappings_text.log
@@ -114,7 +118,8 @@ tests.pyre.pkg.filesystem.local_make.pre := \
     tests.pyre.pkg.filesystem.local_leaks \
     tests.pyre.pkg.filesystem.local_open \
     tests.pyre.pkg.filesystem.zip \
-    tests.pyre.pkg.filesystem.zip_open
+    tests.pyre.pkg.filesystem.zip_open \
+    tests.pyre.pkg.filesystem.zip_open_bytes
 # and so does {filesystem.local_vanish}, which makes and removes a tree of its own there, and
 # expects to find none of it
 tests.pyre.pkg.filesystem.local_vanish.pre := \

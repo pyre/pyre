@@ -175,6 +175,8 @@ pyre_test_python_testcase(tests/pyre.pkg/filesystem/local_make.py)
 pyre_test_python_testcase(tests/pyre.pkg/filesystem/zip.py)
 pyre_test_python_testcase(tests/pyre.pkg/filesystem/zip_open.py)
 pyre_test_python_cleanup(zip_open.zip tests/pyre.pkg/filesystem/zip_open.py)
+pyre_test_python_testcase(tests/pyre.pkg/filesystem/zip_open_bytes.py)
+pyre_test_python_cleanup(zip_open_bytes.zip tests/pyre.pkg/filesystem/zip_open_bytes.py)
 pyre_test_python_testcase(tests/pyre.pkg/filesystem/zip_rootNonexistent.py)
 pyre_test_python_testcase(tests/pyre.pkg/filesystem/zip_rootNotZipfile.py)
 pyre_test_python_testcase(tests/pyre.pkg/filesystem/finder.py)
@@ -204,7 +206,8 @@ set_property(TEST tests.pyre.pkg.filesystem.local_make.py PROPERTY DEPENDS
   tests.pyre.pkg.filesystem.local_leaks.py ;
   tests.pyre.pkg.filesystem.local_open.py ;
   tests.pyre.pkg.filesystem.zip.py ;
-  tests.pyre.pkg.filesystem.zip_open.py
+  tests.pyre.pkg.filesystem.zip_open.py ;
+  tests.pyre.pkg.filesystem.zip_open_bytes.py
   )
 # and so does {local_vanish}, which makes and removes a tree of its own there
 set_property(TEST tests.pyre.pkg.filesystem.local_vanish.py PROPERTY DEPENDS
@@ -213,7 +216,8 @@ set_property(TEST tests.pyre.pkg.filesystem.local_vanish.py PROPERTY DEPENDS
   tests.pyre.pkg.filesystem.local_leaks.py ;
   tests.pyre.pkg.filesystem.local_open.py ;
   tests.pyre.pkg.filesystem.zip.py ;
-  tests.pyre.pkg.filesystem.zip_open.py
+  tests.pyre.pkg.filesystem.zip_open.py ;
+  tests.pyre.pkg.filesystem.zip_open_bytes.py
   )
 
 # also, it requires cleanup to remove the folder created by the test case
@@ -706,6 +710,27 @@ pyre_test_python_testcase(tests/pyre.pkg/config/configurator_malformed.py)
 pyre_test_python_testcase(tests/pyre.pkg/config/yaml_tags.py)
 pyre_test_python_testcase(tests/pyre.pkg/config/configurator_facility_section.py)
 pyre_test_python_testcase(tests/pyre.pkg/config/pfg_indentation.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_indentation_tab.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_indentation_nbsp.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_section_inline.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_section_names.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_section_empty.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_section_commented.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_key_empty.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_key_characters.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_names.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_stray_text.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_single_error.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_messages.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_comment_assignment.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_escape_semicolon.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_value_multiline.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_value_comment.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_none.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/pfg_bom.py)
+pyre_test_python_cleanup(pfg_bom.pfg tests/pyre.pkg/config/pfg_bom.py)
+pyre_test_python_testcase(tests/pyre.pkg/config/configurator_charset.py)
+pyre_test_python_cleanup(configurator_charset.pfg tests/pyre.pkg/config/configurator_charset.py)
 pyre_test_python_testcase(tests/pyre.pkg/config/yaml_locators.py)
 pyre_test_python_testcase(tests/pyre.pkg/config/yaml_flow.py)
 pyre_test_python_testcase(tests/pyre.pkg/config/yaml_editor_roundtrip.py)
@@ -1161,6 +1186,8 @@ pyre_test_python_testcase(tests/pyre.pkg/weaver/pfg_containers.py)
 pyre_test_python_testcase(tests/pyre.pkg/weaver/pfg_components.py)
 pyre_test_python_testcase(tests/pyre.pkg/weaver/pfg_roundtrip.py)
 pyre_test_python_cleanup(pfg_roundtrip.pfg tests/pyre.pkg/weaver/pfg_roundtrip.py)
+pyre_test_python_testcase(tests/pyre.pkg/weaver/pfg_roundtrip_escapes.py)
+pyre_test_python_cleanup(pfg_roundtrip_escapes.pfg tests/pyre.pkg/weaver/pfg_roundtrip_escapes.py)
 pyre_test_python_testcase(tests/pyre.pkg/weaver/json_arrays.py)
 pyre_test_python_testcase(tests/pyre.pkg/weaver/json_mappings.py)
 pyre_test_python_testcase(tests/pyre.pkg/weaver/json_raw.py)
