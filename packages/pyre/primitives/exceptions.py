@@ -57,4 +57,23 @@ class SymbolicLinkLoopError(PathError):
         return
 
 
+class UnknownUserError(PathError):
+    """
+    Exception raised when asked for the home directory of a user the password database does not
+    know
+    """
+
+    # public data
+    description = "while expanding '{0.path}': the user '{0.user}' is not in the password database"
+
+    # meta-methods
+    def __init__(self, user, **kwds):
+        # chain up
+        super().__init__(**kwds)
+        # save the name of the user
+        self.user = user
+        # all done
+        return
+
+
 # end of file

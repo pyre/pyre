@@ -37,7 +37,7 @@ class Path(tuple):
     """
 
     # types
-    from .exceptions import PathError, SymbolicLinkLoopError
+    from .exceptions import PathError, SymbolicLinkLoopError, UnknownUserError
 
     # string constants
     # the current directory
@@ -363,12 +363,10 @@ class Path(tuple):
             try:
                 # index the {passwd} database using the user
                 dir = pwd.getpwnam(user).pw_dir
-            # if this fails
+            # if the database doesn't know the user
             except KeyError:
-                # most likely cause is
-                msg = f"the user '{user}' is not in the password database"
-                # so complain
-                raise RuntimeError(msg)
+                # complain
+                raise cls.UnknownUserError(path=f"{cls._HOME}{user}", user=user)
         # if we get this far, we have the name of the path; build a path and return it
         return cls(dir)
 
@@ -389,7 +387,8 @@ class Path(tuple):
 
     def expanduser(self, marker=_HOME):
         """
-        Build a path with '~' and '~user' patterns expanded
+        Build a path with '~' and '~user' patterns expanded; the home of a user the system
+        doesn't know stays as it was written
         """
         # the current directory
         if len(self) == 0:
@@ -401,10 +400,15 @@ class Path(tuple):
         if spec[0] != marker:
             # we are done
             return self
-        # otherwise, use it to look up the user's home directory; the user name is what follows
-        # the marker, and our implementation of {home} interprets a blank user name as the
-        # current user
-        home = self.home(user=spec[1:])
+        # otherwise, look up the user's home directory; the user name is what follows the marker,
+        # and {home} interprets a blank user name as the current user
+        try:
+            # get it
+            home = self.home(user=spec[1:])
+        # if the system doesn't know the user
+        except self.UnknownUserError:
+            # there is nothing to expand, so i stay as i was written
+            return self
         # build the new path and return it
         return super().__new__(type(self), home + self[1:])
 
@@ -694,8 +698,11 @@ class Path(tuple):
                     arg = os.path.expanduser(arg)
                     # clear out the current pile
                     fragments.clear()
-                    # and start a new absolute path
-                    fragments.append(sep)
+                    # a home directory starts an absolute path; the home of a user the system
+                    # doesn't know stays as it was written
+                    if arg[0] == sep:
+                        # so mark the root
+                        fragments.append(sep)
                 # split on separator and remove blanks caused by multiple consecutive separators
                 fragments.extend(filter(None, arg.split(sep)))
             # more general iterables
