@@ -309,6 +309,10 @@ class Path(tuple):
         """
         Build a new path with my name replaced by {name}
         """
+        # the root and the current directory
+        if len(self) == 0 or self == self.root:
+            # have no name to replace
+            raise ValueError(f"'{self}' has no name to replace")
         # check that the name has no separators in it
         if self._SEP in name:
             # complain
