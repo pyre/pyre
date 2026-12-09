@@ -17,13 +17,13 @@ import stat
 # helpers
 def _unaryDispatch(f):
     """
-    Wrapper for functions that require the string representation of path objects
+    Wrapper for functions of the standard library that take a path as their first argument
     """
 
     # declare and wrap my helper
     @functools.wraps(f)
     def dispatch(self, *args, **kwds):
-        # build my rep and forward to the wrapped function
+        # hand me to the wrapped function, which reads my representation through {__fspath__}
         return f(self, *args, **kwds)
 
     # return the function to leave behind
@@ -134,7 +134,7 @@ class Path(tuple):
         """
         # the root
         if self == self.root:
-            # is it's own parent
+            # is its own parent
             return self
         # for the rest, generate a sequence of length one shorter than me
         return super().__new__(type(self), self[:-1])
@@ -142,17 +142,13 @@ class Path(tuple):
     @property
     def name(self):
         """
-        Return the final path component
+        Return the final path component; the root of the filesystem is named after its marker,
+        and the current directory after its own
         """
-        # N.B. this now returns a reasonable answer for both the root of the filesystem
-        # and the {cwd}; both cases used to return empty strings, for unknown reasons;
-        # there is no test that fails after this behavior change, and i haven't been able
-        # to track down a case that depended on the old behavior, so here we go...
-
         # when i am empty
         if len(self) == 0:
-            # the last component is the empty string
-            return "."
+            # i am the current directory
+            return self._CWD
         # otherwise, get the last part of the path
         return self[-1]
 
@@ -191,7 +187,7 @@ class Path(tuple):
     @property
     def stem(self):
         """
-        The final path component without any suffixes
+        The final path component without its final suffix
         """
         # grab my name
         name = self.name
@@ -226,7 +222,7 @@ class Path(tuple):
 
     def as_uri(self):
         """
-        Return a POSIX compliant representation
+        Return a 'file:' uri that points to me; only absolute paths have one
         """
         # if i am an absolute path
         if self.anchor:
@@ -241,7 +237,7 @@ class Path(tuple):
         """
         Check whether the path is absolute or not
         """
-        # get my last part
+        # i am absolute when i am anchored at the root
         return True if self.anchor else False
 
     def isReserved(self):
@@ -457,7 +453,7 @@ class Path(tuple):
 
     def isNamedPipe(self):
         """
-        Check whether I am a socket
+        Check whether I am a named pipe
         """
         # check with {stat}
         return self.mask(stat.S_IFIFO)
@@ -601,7 +597,7 @@ class Path(tuple):
             return self._CWD
         # grab my separator
         sep = self._SEP
-        # set up an iterator over myparts
+        # set up an iterator over my parts
         i = iter(self)
         # if i am an absolute path
         if self[0] == sep:
@@ -730,7 +726,7 @@ class Path(tuple):
         if self.anchor:
             # set my starting point
             base = self.root
-            # skip the leasing root marker
+            # skip the leading root marker
             next(workload)
         # if i am a relative path
         else:
