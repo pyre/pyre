@@ -37,10 +37,13 @@ def test():
     for spec, name, stem, suffix, suffixes in cases:
         # make a path
         p = path(spec)
-        # and check each part of its name
+        # and check each part of its name: the whole of it
         assert p.name == name, f"{spec}: name {p.name!r}"
+        # what precedes its final suffix
         assert p.stem == stem, f"{spec}: stem {p.stem!r}"
+        # the final suffix
         assert p.suffix == suffix, f"{spec}: suffix {p.suffix!r}"
+        # and all of them
         assert list(p.suffixes) == suffixes, f"{spec}: suffixes {list(p.suffixes)}"
 
     # all done

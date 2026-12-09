@@ -30,9 +30,11 @@ def test():
         # so they all match
         assert path(spec) == cwd, f"{spec}: {tuple(path(spec))}"
 
-    # check that references inside a path disappear
+    # check that references inside a path disappear: at its start
     assert path("./a") == path("a")
+    # in its middle
     assert path("a/./b") == path("a", "b")
+    # and anywhere in an absolute path
     assert path("/./a/.") == path("/a")
     # including the ones in separate fragments
     assert path("a", ".", "b") == path("a/b")
