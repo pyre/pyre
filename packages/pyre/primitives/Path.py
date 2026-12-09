@@ -105,6 +105,10 @@ class Path(tuple):
         for pos in range(1, len(self)):
             # build a path out of a subsequence that doesn't include the last level
             yield super().__new__(cls, self[:-pos])
+        # the ancestry of a relative path ends at the current directory, unless that's me
+        if len(self) > 0 and not self.anchor:
+            # so add it
+            yield super().__new__(cls, ())
         # all done
         return
 
