@@ -179,12 +179,10 @@ class Path(tuple):
     @property
     def suffixes(self):
         """
-        Return an iterable over the extensions in name
+        Return an iterable over the extensions in my name, the last of which is my {suffix}
         """
-        # get my name and skip any leading dots
-        name = self.name.lstrip(".")
-        # split on the '.', skip the first bit and return the rest with a leading '.'
-        return ("." + suffix for suffix in name.split(".")[1:])
+        # split my name on the '.', skip the first bit and return the rest with a leading '.'
+        return ("." + suffix for suffix in self.name.split(".")[1:])
 
     @property
     def stem(self):
