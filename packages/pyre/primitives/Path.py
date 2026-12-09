@@ -421,25 +421,11 @@ class Path(tuple):
     # real path introspection
     def exists(self):
         """
-        Check whether I exist
+        Check whether I exist; a broken link does not, and neither does a path the system won't
+        let me search
         """
-        # MGA: 20160121
-        #
-        # N.B. do not be tempted to return {self} on success and {None} on failure: our
-        # representation of the {cwd} is an empty tuple, and that would always fail the
-        # existence test. at least until we short circuit {__bool__} to always return
-        # {True}. an idea whose merits were not clear at the time of this note
-
-        # attempt to
-        try:
-            # get my stat record
-            self.stat()
-        # if i don't exist or i am a broken link
-        except (FileNotFoundError, NotADirectoryError):
-            # stat is unhappy, so i don't exist
-            return False
-        # if i got this far, i exist
-        return True
+        # ask the system, which answers without building a status record
+        return os.access(self, os.F_OK)
 
     def isBlockDevice(self):
         """
