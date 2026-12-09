@@ -657,9 +657,11 @@ class Path(tuple):
 
     # implementation details
     @classmethod
-    def _parse(cls, args, sep=_SEP, home=_HOME, fragments=None):
+    def _parse(cls, args, sep=_SEP, home=_HOME, fragments=None, leading=True):
         """
-        Recognize each entry in {args} and distill its contribution to the path under construction
+        Recognize each entry in {args} and distill its contribution to the path under construction;
+        a home directory is expanded only when it is {leading}, the first thing the path is built
+        from, so a file whose name starts with the home marker joins a path as itself
         """
         # N.B.: this implementation depends critically on retaining the value of {fragments} across
         # recursive invocations; therefore, {fragments} MUST NOT be reassigned to a new value, and
@@ -671,7 +673,9 @@ class Path(tuple):
             fragments = []
 
         # go through the {args}
-        for arg in args:
+        for index, arg in enumerate(args):
+            # only the first of them can start the path at a home directory
+            first = leading and index == 0
             # if {arg} is another path
             if isinstance(arg, cls):
                 # check whether it is an absolute path
@@ -692,12 +696,10 @@ class Path(tuple):
                     fragments.clear()
                     # and start a new absolute path
                     fragments.append(sep)
-                # check whether it starts with the home marker
-                elif arg[0] == home:
+                # check whether it starts the path at a home directory
+                elif first and arg[0] == home:
                     # expand it
                     arg = os.path.expanduser(arg)
-                    # clear out the current pile
-                    fragments.clear()
                     # a home directory starts an absolute path; the home of a user the system
                     # doesn't know stays as it was written
                     if arg[0] == sep:
@@ -707,8 +709,8 @@ class Path(tuple):
                 fragments.extend(filter(None, arg.split(sep)))
             # more general iterables
             elif isinstance(arg, collections.abc.Iterable):
-                # recurse with their contents
-                cls._parse(args=arg, sep=sep, fragments=fragments)
+                # recurse with their contents, whose first may start the path if this one may
+                cls._parse(args=arg, sep=sep, home=home, fragments=fragments, leading=first)
             # anything else
             else:
                 # is an error
