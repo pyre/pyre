@@ -171,8 +171,20 @@ class File(Document):
         app = self.application
         # attempt to
         try:
+            # find it
+            node = app.pfs[uri]
+        # if it is not there
+        except app.pfs.GenericError:
+            # raise something bad
+            raise server.responses.NotFound(server=server)
+        # a folder is no document
+        if node.isFolder:
+            # so there is nothing to serve either
+            raise server.responses.NotFound(server=server)
+        # attempt to
+        try:
             # open the file
-            stream = app.pfs[uri].open(mode="rb")
+            stream = node.open(mode="rb")
         # if something goes wrong
         except app.pfs.GenericError:
             # raise something bad
