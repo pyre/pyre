@@ -904,12 +904,11 @@ class MM(pyre.application, family="pyre.applications.mm", namespace="mm"):
         Find the user configuration directory
         """
         # figure out where the configuration directory is; first, try looking for an XDG compliant
-        # layout; perhaps the system sets up the mandated environment variable
-        xdgHome = (
-            pyre.primitives.path(os.getenv("XDG_CONFIG_HOME", self.XDG_CONFIG))
-            .expanduser()
-            .resolve()
-        )
+        # layout, whose configuration folder is named by {XDG_CONFIG_HOME} when it holds an
+        # absolute path, and is {~/.config} otherwise
+        setting = pyre.primitives.path(os.getenv("XDG_CONFIG_HOME", ""))
+        # pick the one that applies
+        xdgHome = (setting if setting.isAbsolute() else self.XDG_CONFIG).resolve()
         # point to the {mm} specific directory
         xdg = xdgHome / "mm"
         # if it is a real directory
