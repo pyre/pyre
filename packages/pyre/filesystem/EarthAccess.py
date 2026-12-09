@@ -256,8 +256,9 @@ class EarthAccess(Filesystem):
             hits = search.hits()
             # and fetch the page
             page = search.get(count) if count is not None else search.get_all()
-        # if the parameters do not form a query, or the repository is unreachable
-        except (ValueError, TypeError, RuntimeError) as error:
+        # if the parameters do not form a query, the repository refuses it, or the connection to
+        # the repository fails, which the transport reports as an error of the operating system
+        except (ValueError, TypeError, RuntimeError, OSError) as error:
             # complain
             raise cls.SearchError(uri=query, error=error)
         # hand back what the catalog said
