@@ -6,7 +6,7 @@
 
 
 # externals
-import collections
+import collections.abc
 import functools
 import io
 import os
