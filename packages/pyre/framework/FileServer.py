@@ -287,10 +287,11 @@ class FileServer(Filesystem):
         self.mounts = {}
 
         # figure out where the configuration directory is; first, try looking for an XDG compliant
-        # layout; perhaps the system sets up the mandated environment variable
-        xdgHome = (
-            primitives.path(os.getenv("XDG_CONFIG_HOME", self.XDG_CONFIG)).expanduser().resolve()
-        )
+        # layout, whose configuration folder is named by {XDG_CONFIG_HOME} when it holds an
+        # absolute path, and is {~/.config} otherwise
+        setting = primitives.path(os.getenv("XDG_CONFIG_HOME", ""))
+        # pick the one that applies
+        xdgHome = (setting if setting.isAbsolute() else self.XDG_CONFIG).resolve()
         # point to a {pyre} specific subdirectory
         xdg = xdgHome / "pyre"
         # if it is not a real directory
