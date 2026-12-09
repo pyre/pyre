@@ -115,13 +115,14 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
     from ...schema.FieldReference import FieldReference as fieldReference
 
     # the values that travel beside a statement
-    def parameters(self):
+    def parameters(self, capacity=None):
         """
         Make a place for the values of a statement, which keeps them in the form the bindings of
-        the back end take, and writes a placeholder in the statement in place of each
+        the back end take, and writes a placeholder in the statement in place of each; a statement
+        carries at most {capacity} values beside it, or any number without one
         """
         # make one that works for me
-        return self.placeholders(mill=self)
+        return self.placeholders(mill=self, capacity=capacity)
 
     # queries
     def select(self, query, limit=None, offset=None, parameters=None):
@@ -435,11 +436,11 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         """
         Merge {records} into their tables, keeping or replacing the rows that are there already,
         as {existing} asks; the consecutive records of a table that give the same columns share a
-        statement, and each statement is handed over whole; their values go to {parameters},
-        when it is given, and the values they bring for the columns the server assigns are kept
-        when {generated} asks for it
+        statement, as long as their values fit beside it, and each statement is handed over
+        whole; their values go to {parameters}, when it is given, and the values they bring for
+        the columns the server assigns are kept when {generated} asks for it
         """
-        # the groups of records of the same shape
+        # the groups of records of the same shape, each with the number of values it carries
         groups = []
         # go through the records
         for record in records:
@@ -451,16 +452,22 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             overriding = self._overriding(table=table, columns=columns, generated=generated)
             # and its shape
             shape = (table, tuple(field for field, _ in columns), overriding)
-            # a record of the same shape as the last group
-            if groups and groups[-1][0] == shape:
+            # a record of the same shape as the last group, whose values fit beside its statement
+            if (
+                groups
+                and groups[-1][0] == shape
+                and (parameters is None or parameters.holds(count=groups[-1][2] + len(columns)))
+            ):
                 # joins it
                 groups[-1][1].append(columns)
+                # and adds its values to the ones the statement carries
+                groups[-1][2] += len(columns)
             # otherwise
             else:
                 # it starts a group of its own
-                groups.append((shape, [columns]))
+                groups.append([shape, [columns], len(columns)])
         # each group
-        for (table, fields, overriding), rows in groups:
+        for (table, fields, overriding), rows, _ in groups:
             # is merged by a statement of its own
             yield tuple(
                 self._mergeStatement(
@@ -1189,8 +1196,9 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
     ):
         """
         Insert {records}, an iterable of table records, into their corresponding table; the
-        consecutive records of a table that name the same columns share a statement; each
-        statement returns the columns of {returning}, a table or a query, when it is given
+        consecutive records of a table that name the same columns share a statement, as long as
+        their values fit beside it; each statement returns the columns of {returning}, a table or
+        a query, when it is given
 
         With {existing}, a row whose {key} matches one that is there already is either left
         alone, when {existing} is "keep", or written over it, when it is "replace", except for
@@ -1278,8 +1286,13 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             # whether it must say that it keeps the values it brings for the columns the server
             # assigns
             overriding = self._overriding(table=table, columns=columns, generated=generated)
-            # a record of the same shape as the statement in progress, that overrides as it does
-            if recordShape == shape and overriding == overrides:
+            # a record of the same shape as the statement in progress, that overrides as it does,
+            # and whose values fit beside it
+            if (
+                recordShape == shape
+                and overriding == overrides
+                and (parameters is None or parameters.fits(count=len(columns)))
+            ):
                 # joins it, so render the dangling values, followed by a comma
                 lines.append(self.place(dangling + ","))
             # the others

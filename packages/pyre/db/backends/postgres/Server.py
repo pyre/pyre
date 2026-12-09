@@ -36,6 +36,8 @@ class Server(base.Server, family="pyre.db.servers.postgres"):
     lockNotAvailable = "55P03"
     # and the one it raises when a cursor is not there
     invalidCursorName = "34000"
+    # the most values a statement may carry beside it: the protocol counts them in sixteen bits
+    capacity = 65535
 
     # the generator of my statements speaks the dialect of postgres
     sql = pyre.weaver.language()
@@ -446,10 +448,11 @@ class Server(base.Server, family="pyre.db.servers.postgres"):
     # the values that travel beside my statements
     def _parameters(self):
         """
-        Make a place for the values of a statement, which travel beside it
+        Make a place for the values of a statement, which travel beside it, as many of them as a
+        statement may carry
         """
         # my mill knows what they look like
-        return self.sql.parameters()
+        return self.sql.parameters(capacity=self.capacity)
 
     # the handlers of the columns whose values my bindings send in another form
     def _pyre_onJSON(self, schema, value, column, selection, **kwds):
