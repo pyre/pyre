@@ -391,8 +391,12 @@ class Path(tuple):
         """
         Build a path with '~' and '~user' patterns expanded
         """
-        # grab the user spec, which must be the last path component
-        spec = self[:-1]
+        # the current directory
+        if len(self) == 0:
+            # has no user spec
+            return self
+        # grab the user spec, which must be my leading path component
+        spec = self[0]
         # if it doesn't start with the magic character
         if spec[0] != marker:
             # we are done
