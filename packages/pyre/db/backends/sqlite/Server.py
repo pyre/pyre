@@ -243,10 +243,14 @@ class Server(base.Server, family="pyre.db.servers.sqlite"):
     # the values that travel beside my statements
     def _parameters(self):
         """
-        Make a place for the values of a statement, which travel beside it
+        Make a place for the values of a statement, which travel beside it, as many of them as a
+        statement may carry
         """
-        # my mill knows what they look like
-        return self.sql.parameters()
+        # my connection says how many that is, since the library and the connection may each
+        # lower it
+        capacity = self.connection.getlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER)
+        # and my mill knows what they look like
+        return self.sql.parameters(capacity=capacity)
 
     # the handlers of the columns whose values sqlite keeps in a form of its own
     def _pyre_onBoolean(self, schema, value, **kwds):

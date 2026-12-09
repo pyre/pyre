@@ -33,6 +33,9 @@ class Parameters(Visitor):
 
     The slots of a prepared statement take placeholders the same way, but their values are given
     later, when {bind} fills them in; a slot that appears more than once takes one placeholder
+
+    A back end may limit how many values a statement carries; my {capacity} is that limit, and
+    {holds} and {fits} tell the builders of the statements when to start another
     """
 
     # the types of the values that belong to no column, by the type of the value
@@ -207,6 +210,24 @@ class Parameters(Visitor):
         # hand them over
         return tuple(bound)
 
+    def holds(self, count):
+        """
+        Check whether a statement with {count} values beside it is within my capacity
+        """
+        # without a capacity, any number is
+        if self.capacity is None:
+            # so say so
+            return True
+        # otherwise, compare
+        return count <= self.capacity
+
+    def fits(self, count):
+        """
+        Check whether {count} more values fit beside the statement in progress
+        """
+        # they do when the statement holds them along with the ones it has
+        return self.holds(count=len(self._values) + count)
+
     def drain(self):
         """
         Hand over the values kept since the last call, in the order of their placeholders, and
@@ -345,9 +366,11 @@ class Parameters(Visitor):
         return self.types.get(type(value))
 
     # meta-methods
-    def __init__(self, **kwds):
+    def __init__(self, capacity=None, **kwds):
         # chain up
         super().__init__(**kwds)
+        # the most values a statement may carry beside it, or {None} when nothing limits them
+        self.capacity = capacity
         # the values of the statement in progress, in the order of their placeholders
         self._values = []
         # and its slots, by name, with the position of their placeholders and the conversion of
