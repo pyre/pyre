@@ -18,9 +18,11 @@ class OK(Response):
     OK
     """
 
-    # state
+    # the status code
     code = 200
+    # the reason phrase, from my docstring
     status = " ".join(filter(None, (line.strip() for line in __doc__.splitlines())))
+    # and what it means
     description = "Request fulfilled, document follows"
 
     # interface

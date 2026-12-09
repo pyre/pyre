@@ -49,8 +49,9 @@ class Application:
 
 
 def test():
-    # the server and the application
+    # the server
     server = Server()
+    # and the application
     application = Application()
     # ask for the folder, by its name and as the current directory within it
     for uri in ("graphics", "graphics/."):
