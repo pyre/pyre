@@ -657,7 +657,7 @@ class Path(tuple):
 
     # implementation details
     @classmethod
-    def _parse(cls, args, sep=_SEP, home=_HOME, fragments=None, leading=True):
+    def _parse(cls, args, sep=_SEP, home=_HOME, cwd=_CWD, fragments=None, leading=True):
         """
         Recognize each entry in {args} and distill its contribution to the path under construction;
         a home directory is expanded only when it is {leading}, the first thing the path is built
@@ -705,12 +705,15 @@ class Path(tuple):
                     if arg[0] == sep:
                         # so mark the root
                         fragments.append(sep)
-                # split on separator and remove blanks caused by multiple consecutive separators
-                fragments.extend(filter(None, arg.split(sep)))
+                # split on separator, and drop the blanks caused by multiple consecutive separators
+                # and the references to the current directory, which add nothing to a path
+                fragments.extend(part for part in arg.split(sep) if part and part != cwd)
             # more general iterables
             elif isinstance(arg, collections.abc.Iterable):
                 # recurse with their contents, whose first may start the path if this one may
-                cls._parse(args=arg, sep=sep, home=home, fragments=fragments, leading=first)
+                cls._parse(
+                    args=arg, sep=sep, home=home, cwd=cwd, fragments=fragments, leading=first
+                )
             # anything else
             else:
                 # is an error
