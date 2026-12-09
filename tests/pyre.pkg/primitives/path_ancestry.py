@@ -36,9 +36,11 @@ def test():
     for spec, names, parents, crumbs in cases:
         # make a path
         p = path(spec)
-        # and check its ancestry
+        # and check its ancestry: the names of its parts
         assert list(p.names) == names, f"{spec}: names {list(p.names)}"
+        # its parents, nearest first
         assert list(map(str, p.parents)) == parents, f"{spec}: parents {list(p.parents)}"
+        # and the trail from the top down to it
         assert list(map(str, p.crumbs)) == crumbs, f"{spec}: crumbs {list(p.crumbs)}"
         # the first parent
         for parent in p.parents:
