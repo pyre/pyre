@@ -94,6 +94,23 @@ class Server(base.Server, family="pyre.db.servers.folder"):
         # say so
         raise self._statements()
 
+    def describe(self, table):
+        """
+        Refuse to describe {table}, since a folder keeps rows and nothing about the tables they
+        belong to
+        """
+        # say so
+        raise exceptions.NotSupportedError(
+            diagnostic=f"a folder keeps no description of the table {table.pyre_name}"
+        )
+
+    def scratch(self):
+        """
+        Refuse to lend a place for tables that vanish, since a folder describes none
+        """
+        # say so
+        raise exceptions.NotSupportedError(diagnostic="a folder lends no place for scratch tables")
+
     # tables
     def createTable(self, table, existOk=False, indexes=True, selfReferences=True):
         """
