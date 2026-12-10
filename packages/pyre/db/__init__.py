@@ -140,6 +140,9 @@ from .backends.sqlite import server as sqlite
 from .backends.postgres import server as postgres
 from .backends.folder import server as folder
 
+# the changes of tables from one version of their declarations to the next
+from . import migrations
+
 
 # templates: table rows with all fields set to None; used to update table entries
 def template(table):
