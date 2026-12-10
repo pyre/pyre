@@ -17,6 +17,9 @@ from .Version import Version
 # the ways a database differs from its declarations
 from .Difference import Difference
 
+# and the step that would close the gap
+from .Draft import Draft
+
 
 class History:
     """
@@ -184,6 +187,24 @@ class History:
             )
         # hand them over
         return found
+
+    def draft(self, server):
+        """
+        Write the module of the step that would take my tables in the database of {server} to
+        their declarations, for a developer to review and save as my next step
+        """
+        # compare the database with my declarations
+        differences = self.differences(server=server)
+        # and draft the step that closes the gap
+        draft = Draft(
+            name=self.name,
+            version=self.version + 1,
+            tables=self.tables,
+            differences=differences,
+            sql=server.sql,
+        )
+        # put the module together
+        return "\n".join(draft.render()) + "\n"
 
     def adopt(self, server):
         """

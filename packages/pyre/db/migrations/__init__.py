@@ -22,6 +22,9 @@ from .Version import Version as version
 # the ways the tables of a database differ from their declarations
 from .Difference import Difference as difference
 
+# and the step that would close the gap
+from .Draft import Draft as draft
+
 # the operations of a step: tables
 from .CreateTable import CreateTable as createTable
 from .DropTable import DropTable as dropTable
