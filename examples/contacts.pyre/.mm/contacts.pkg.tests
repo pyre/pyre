@@ -63,6 +63,8 @@ tests.contacts.pkg.stores.clean += \
 # and the databases of the drivers of the command line
 tests.contacts.pkg.cli.clean += load.sql report.sql load_nothing.sql \
     load_bad_rows.sql load_bad_rows load_bad_rows_fatal.sql load_bad_rows_fatal
+# and the databases of the drivers of the history of the tables
+tests.contacts.pkg.migrations.clean += init.sql migrate.sql adopt.sql move.sql move.target.sql
 
 
 # end of file
