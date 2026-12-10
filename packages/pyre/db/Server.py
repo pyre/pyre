@@ -175,6 +175,122 @@ class Server(pyre.component, implements=DataStore):
         # and execute it
         return self.execute(*sql)
 
+    # changes of tables that exist
+    def addColumn(self, table, field, required=True):
+        """
+        Add {field}, a column of {table}, to the table as it stands; without {required}, the
+        column takes rows without a value, so that the rows there already can be given one
+        before it insists on it
+        """
+        # build the sql statement
+        sql = self.sql.addColumn(table=table, field=field, required=required)
+        # and execute it
+        return self.execute(*sql)
+
+    def fillColumn(self, table, field, value):
+        """
+        Give {value} to {field}, a column of {table}, in each row that has no value for it
+        """
+        # build the sql statement
+        sql = self.sql.fillColumn(table=table, field=field, value=value)
+        # and execute it
+        return self.execute(*sql)
+
+    def requireColumn(self, table, field):
+        """
+        Make {field}, a column of {table}, insist on a value in every row
+        """
+        # build the sql statement
+        sql = self.sql.requireColumn(table=table, field=field)
+        # and execute it
+        return self.execute(*sql)
+
+    def dropColumn(self, table, name):
+        """
+        Remove the column {name} from {table}, with its values
+        """
+        # build the sql statement
+        sql = self.sql.dropColumn(table=table, name=name)
+        # and execute it
+        return self.execute(*sql)
+
+    def renameColumn(self, table, name, field):
+        """
+        Rename the column {name} of {table} after {field}
+        """
+        # build the sql statement
+        sql = self.sql.renameColumn(table=table, name=name, field=field)
+        # and execute it
+        return self.execute(*sql)
+
+    def addUnique(self, table, fields, name=None):
+        """
+        Require the values of {fields}, references to columns of {table}, to be unique together
+        across its rows; the rule goes by {name} when it is given one
+        """
+        # build the sql statement
+        sql = self.sql.addUnique(table=table, fields=fields, name=name)
+        # and execute it
+        return self.execute(*sql)
+
+    def addReference(
+        self, table, fields, referred, targets, name=None, onDelete=None, onUpdate=None
+    ):
+        """
+        Make {fields}, references to columns of {table}, refer to {targets}, the fields of
+        {referred} in the same order; the constraint goes by {name} when it is given one, and
+        {onDelete} and {onUpdate} are its actions
+        """
+        # build the sql statement
+        sql = self.sql.addReference(
+            table=table,
+            fields=fields,
+            referred=referred,
+            targets=targets,
+            name=name,
+            onDelete=onDelete,
+            onUpdate=onUpdate,
+        )
+        # and execute it
+        return self.execute(*sql)
+
+    def addCheck(self, table, check, name=None):
+        """
+        Require every row of {table} to pass {check}, an expression in the context of the table;
+        the constraint goes by {name} when it is given one
+        """
+        # build the sql statement
+        sql = self.sql.addCheck(table=table, check=check, name=name)
+        # and execute it
+        return self.execute(*sql)
+
+    def dropConstraint(self, table, name):
+        """
+        Remove the constraint {name} from {table}
+        """
+        # build the sql statement
+        sql = self.sql.dropConstraint(table=table, name=name)
+        # and execute it
+        return self.execute(*sql)
+
+    # what the server holds
+    def describe(self, table):
+        """
+        Read from the catalog of the server how {table} stands there: its columns, its
+        constraints, and the indexes that enforce none of them; {None} when the server holds no
+        table by its name
+        """
+        # reading the catalog is the job of the back end specific subclasses
+        raise NotImplementedError(f"class '{type(self).__name__}' must override 'describe'")
+
+    def scratch(self):
+        """
+        Lend a server for tables that vanish once the block that holds them is over, so that the
+        server can describe tables as their declarations would make them
+        """
+        # lending a place for tables is the job of the back end specific subclasses
+        raise NotImplementedError(f"class '{type(self).__name__}' must override 'scratch'")
+
     def insert(self, *records, returning=None, existing=None, key=None, generated=None):
         """
         Insert {records} into the database; with {returning}, a table, one of its fields or a

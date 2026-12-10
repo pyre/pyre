@@ -38,6 +38,12 @@ class Server(base.Server, family="pyre.db.servers.postgres"):
     invalidCursorName = "34000"
     # the most values a statement may carry beside it: the protocol counts them in sixteen bits
     capacity = 65535
+    # the kinds of constraints, by the letters my catalog keeps them under
+    constraints = {"p": "primary", "u": "unique", "f": "foreign", "c": "check"}
+    # and the ways i assign the values of a column, by the letters it keeps them under
+    identities = {"a": "always", "d": "by default"}
+    # the schema of the tables that vanish once the block that made them is over
+    scratchSchema = "pyre_scratch"
 
     # the generator of my statements speaks the dialect of postgres
     sql = pyre.weaver.language()
@@ -278,6 +284,127 @@ class Server(base.Server, family="pyre.db.servers.postgres"):
                 return ()
             # anything else is a failure
             raise
+
+    # what the server holds
+    def describe(self, table):
+        """
+        Read from my catalog how {table} stands in my database: its columns, its constraints,
+        and the indexes that enforce none of them; {None} when my database holds no table by its
+        name
+        """
+        # get the layouts
+        from ...migrations import layout, column, constraint, index
+
+        # find the table, by its name as i read it
+        ((relation,),) = self.run(
+            "SELECT to_regclass($1)::oid::text", self.sql.identifier(table.pyre_name)
+        )
+        # a table i do not hold
+        if relation is None:
+            # has no layout
+            return None
+        # its columns, with their types, whether they insist on a value, their defaults, and how
+        # i assign their values
+        columns = tuple(
+            column(
+                name=name,
+                type=kind,
+                required=required == "true",
+                default=default,
+                generated=self.identities.get(identity),
+            )
+            for name, kind, required, default, identity in self.run(
+                "SELECT a.attname, format_type(a.atttypid, a.atttypmod), a.attnotnull::text,"
+                " pg_get_expr(d.adbin, d.adrelid), a.attidentity::text"
+                " FROM pg_attribute AS a"
+                " LEFT JOIN pg_attrdef AS d ON d.adrelid = a.attrelid AND d.adnum = a.attnum"
+                " WHERE a.attrelid = $1::oid AND a.attnum > 0 AND NOT a.attisdropped"
+                " ORDER BY a.attnum",
+                relation,
+            )
+        )
+        # its constraints, except the ones that only insist on a value, which its columns say
+        constraints = tuple(
+            constraint(
+                name=name,
+                kind=self.constraints.get(kind, kind),
+                columns=() if names is None else names.split(","),
+                definition=definition,
+            )
+            for name, kind, definition, names in self.run(
+                "SELECT c.conname, c.contype::text, pg_get_constraintdef(c.oid),"
+                " (SELECT string_agg(a.attname, ',' ORDER BY k.ord)"
+                " FROM unnest(c.conkey) WITH ORDINALITY AS k(num, ord)"
+                " JOIN pg_attribute AS a ON a.attrelid = c.conrelid AND a.attnum = k.num)"
+                " FROM pg_constraint AS c"
+                " WHERE c.conrelid = $1::oid AND c.contype <> 'n'"
+                " ORDER BY c.conname",
+                relation,
+            )
+        )
+        # and its indexes that enforce none of its constraints, with the statements that would
+        # make them, which name the table without its schema
+        indexes = tuple(
+            index(
+                name=name,
+                unique=unique == "true",
+                columns=() if names is None else names.split(","),
+                definition=definition,
+            )
+            for name, unique, definition, names in self.run(
+                "SELECT i.relname, x.indisunique::text,"
+                " replace(pg_get_indexdef(x.indexrelid), quote_ident(n.nspname) || '.', ''),"
+                " (SELECT string_agg(a.attname, ',' ORDER BY k.ord)"
+                " FROM unnest(x.indkey::int2[]) WITH ORDINALITY AS k(num, ord)"
+                " JOIN pg_attribute AS a ON a.attrelid = x.indrelid AND a.attnum = k.num)"
+                " FROM pg_index AS x JOIN pg_class AS i ON i.oid = x.indexrelid"
+                " JOIN pg_namespace AS n ON n.oid = i.relnamespace"
+                " WHERE x.indrelid = $1::oid AND NOT EXISTS ("
+                " SELECT 1 FROM pg_constraint AS c"
+                " WHERE c.conrelid = x.indrelid AND c.conindid = x.indexrelid)"
+                " ORDER BY i.relname",
+                relation,
+            )
+        )
+        # put it all together
+        return layout(
+            name=table.pyre_name, columns=columns, constraints=constraints, indexes=indexes
+        )
+
+    @contextlib.contextmanager
+    def scratch(self):
+        """
+        Lend myself for tables that vanish once the block is over: they are made in a schema of
+        their own, the only one i look in for them, inside a block that is rolled back whatever
+        happens in it
+        """
+        # open a block, as every block opens
+        self.__enter__()
+        # carefully
+        try:
+            # make the schema, and look for tables in it alone until the block is over
+            self.execute(
+                f"CREATE SCHEMA {self.scratchSchema};",
+                f"SET LOCAL search_path TO {self.scratchSchema};",
+            )
+            # lend myself
+            yield self
+        # whatever happens
+        finally:
+            # close the block
+            name = self._blocks.pop()
+            # the outermost one
+            if name is None:
+                # rolls back the transaction, with the schema and the tables in it
+                self.execute(*self.sql.rollback())
+            # the others
+            else:
+                # undo the work since their savepoint
+                self.execute(*self.sql.rollbackToSavepoint(name=name))
+                # which is no longer needed
+                self.execute(*self.sql.releaseSavepoint(name=name))
+        # all done
+        return
 
     # the keys and the taking of locks
     def _lockKey(self, name):

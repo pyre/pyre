@@ -202,6 +202,129 @@ class Server(base.Server, family="pyre.db.servers.sqlite"):
         # all done
         return self
 
+    # what the database holds
+    def describe(self, table):
+        """
+        Read from my catalog how {table} stands in my database: its columns, its keys, its
+        references, and the indexes that enforce none of them; {None} when my database holds no
+        table by its name
+
+        sqlite keeps the checks of a table only in the statement that made it, and names neither
+        its keys nor its references, so the layout has no checks, and its constraints no names
+        """
+        # get the layouts
+        from ...migrations import layout, column, constraint, index
+
+        # the name of the table
+        name = table.pyre_name
+        # a table i do not hold
+        if not self.run(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", name
+        ).fetchall():
+            # has no layout
+            return None
+        # the columns, with their types, whether they insist on a value, their defaults, and
+        # their places in the primary key
+        rows = self.run(
+            'SELECT name, type, "notnull", dflt_value, pk FROM pragma_table_info(?) ORDER BY cid',
+            name,
+        ).fetchall()
+        # describe the columns
+        columns = tuple(
+            column(name=field, type=kind, required=bool(required), default=default)
+            for field, kind, required, default, _ in rows
+        )
+        # the columns of the primary key, in order
+        key = tuple(
+            field for _, field in sorted((place, field) for field, *_, place in rows if place)
+        )
+        # make up the constraints, starting with the primary key, when there is one
+        constraints = (
+            [
+                constraint(
+                    name=None,
+                    kind="primary",
+                    columns=key,
+                    definition=self._rule("PRIMARY KEY", key),
+                )
+            ]
+            if key
+            else []
+        )
+        # the indexes that enforce none of the constraints
+        indexes = []
+        # go through the indexes of the table
+        for label, unique, origin in self.run(
+            'SELECT name, "unique", origin FROM pragma_index_list(?) ORDER BY name', name
+        ).fetchall():
+            # the one that enforces the primary key
+            if origin == "pk":
+                # was described already
+                continue
+            # the columns it covers, in order
+            covered = tuple(
+                field
+                for (field,) in self.run(
+                    "SELECT name FROM pragma_index_info(?) ORDER BY seqno", label
+                ).fetchall()
+            )
+            # one that enforces a group of columns unique together
+            if origin == "u":
+                # is a constraint
+                constraints.append(
+                    constraint(
+                        name=None,
+                        kind="unique",
+                        columns=covered,
+                        definition=self._rule("UNIQUE", covered),
+                    )
+                )
+                # and nothing else
+                continue
+            # the others were made on their own, by the statement the catalog keeps
+            ((definition,),) = self.run(
+                "SELECT sql FROM sqlite_master WHERE type = 'index' AND name = ?", label
+            ).fetchall()
+            # and are indexes
+            indexes.append(
+                index(name=label, unique=bool(unique), columns=covered, definition=definition)
+            )
+        # the references, by the number sqlite gives each of them
+        references = {}
+        # go through the columns that refer to other tables
+        for number, referred, source, target, onUpdate, onDelete in self.run(
+            'SELECT id, "table", "from", "to", on_update, on_delete'
+            " FROM pragma_foreign_key_list(?) ORDER BY id, seq",
+            name,
+        ).fetchall():
+            # and gather them by reference
+            references.setdefault(number, (referred, onUpdate, onDelete, []))[3].append(
+                (source, target)
+            )
+        # each reference
+        for referred, onUpdate, onDelete, pairs in references.values():
+            # refers with some columns
+            sources = tuple(source for source, _ in pairs)
+            # to some of the other table
+            targets = tuple(target for _, target in pairs if target is not None)
+            # by a rule
+            definition = (
+                f"{self._rule('FOREIGN KEY', sources)} REFERENCES {referred}"
+                + (f" ({', '.join(targets)})" if targets else "")
+                + f" ON UPDATE {onUpdate} ON DELETE {onDelete}"
+            )
+            # that is a constraint
+            constraints.append(
+                constraint(name=None, kind="foreign", columns=sources, definition=definition)
+            )
+        # put it all together
+        return layout(
+            name=name,
+            columns=columns,
+            constraints=sorted(constraints, key=lambda each: (each.kind, each.columns)),
+            indexes=indexes,
+        )
+
     # transactions
     def _commit(self):
         """
@@ -303,7 +426,38 @@ class Server(base.Server, family="pyre.db.servers.sqlite"):
         # the text is the ISO form the dialect writes
         return datetime.datetime.fromisoformat(value)
 
+    @contextlib.contextmanager
+    def scratch(self):
+        """
+        Lend a server of my kind, on a database of its own in memory, for tables that vanish once
+        the block is over
+        """
+        # make a server
+        scratch = type(self)(name=f"{self.pyre_name}.scratch")
+        # on a database in memory
+        scratch.database = ":memory:"
+        # connect to it
+        scratch.attach()
+        # carefully
+        try:
+            # lend it
+            yield scratch
+        # whatever happens
+        finally:
+            # let go of it, and its database with it
+            scratch.detach()
+        # all done
+        return
+
     # implementation details
+    def _rule(self, kind, columns):
+        """
+        Spell the rule of a constraint of {kind} over {columns}, the way the layouts of my tables
+        describe it
+        """
+        # name the kind, and the columns in order
+        return f"{kind} ({', '.join(columns)})"
+
     def _fetch(self, lines, values, parameters):
         """
         Run the selection whose lines are {lines}, with {values} beside it, and hand back its
