@@ -37,6 +37,8 @@ dependencies:
   - hdf5
   # numpy, for the gsl test suite
   - numpy
+  # the catalog client behind the earthaccess filesystem, for its tests
+  - earthaccess >=1
   # {pyre.platforms} discovers mpi in the environment through its conda engine
   - openmpi
   # the postgres client library, which the postgres back end of {pyre.db} builds against, and the
