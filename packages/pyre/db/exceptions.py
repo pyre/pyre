@@ -121,6 +121,13 @@ class InterfaceError(Error):
     """
 
 
+class VersionError(InterfaceError):
+    """
+    Exception raised when the tables of a database are at a version the history of their
+    declarations cannot take them from
+    """
+
+
 class DatabaseError(Error):
     """
     Base class for exceptions raised by the database back end
