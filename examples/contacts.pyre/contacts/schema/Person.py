@@ -24,4 +24,7 @@ class Person(contacts.db.table, id="people"):
     name = contacts.db.str().notNull()
 
 
+# people are found by their name
+Person.pyre_index(Person.name)
+
 # end of file

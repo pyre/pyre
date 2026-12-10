@@ -67,6 +67,24 @@ class Book(contacts.protocol, family="contacts.books"):
         """
 
     @contacts.provides
+    def version(self, **kwds):
+        """
+        The version of the tables the database records, and the one their declarations reach
+        """
+
+    @contacts.provides
+    def draft(self, **kwds):
+        """
+        Write the module of the step that would take the tables to their declarations
+        """
+
+    @contacts.provides
+    def migrate(self, **kwds):
+        """
+        Take the tables to the version of their declarations, a step at a time
+        """
+
+    @contacts.provides
     def ingest(self, paths, **kwds):
         """
         Load the rows of the csv files among {paths}, and in the folders among them, into the

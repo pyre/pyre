@@ -141,5 +141,51 @@ setting, a cluster that is not marked `disposable` in its own settings is left a
 
 `contacts` alone lists the commands, and `contacts <command> --help` the settings of each one.
 
+## Changing the tables
+
+The tables have a history, `contacts.migrations.history`: the tables as they are declared now,
+and the steps that took them there from their first version, one module for each version past
+the first, `contacts/migrations/v2.py` and so on, each with a list of `operations`. The version of
+the declarations is the number of the last step; the second version indexes the people by their
+name. A contact list made from nothing records the version of its declarations, in the table
+`pyre_versions` of its database:
+
+```
+contacts cluster version   # the version the database records, and the one the declarations reach
+```
+
+To change the tables, change their declarations in `contacts/schema/`, say by giving people an
+optional nickname,
+
+```python
+    # and what their friends call them
+    nickname = contacts.db.str()
+```
+
+and let the history compare the database with them, and write a draft of the step that closes the
+gap:
+
+```
+contacts cluster draft     # writes v3.py, the step to the next version
+```
+
+The draft declares copies of the tables it changes, with the fields it needs, so that the step
+keeps doing what it does when the declarations change again, and lists its operations. What a
+copy cannot carry, such as a reference or a check, is a statement in the language of the
+database, and what needs a decision is a comment that starts with `review:`: a column that went
+away while another appeared may have been renamed, and a column that insists on a value needs one
+for the rows there already. Read it, change what needs changing, save it as
+`contacts/migrations/v3.py`, install the example again with `mm`, and take the database there:
+
+```
+contacts cluster migrate   # runs the steps the database is missing, each in a transaction
+```
+
+Each step runs in a transaction of its own along with the record of the version it reaches, so a
+step that fails leaves the database at the version before it. A database whose tables are as they
+are declared but that records no version, such as one made by an earlier release of the example,
+is adopted at the version of its declarations; one that differs from them is refused, and so is
+one at a version past the last step. `contacts move` copies the version along with the tables.
+
 
 <!-- end of file -->

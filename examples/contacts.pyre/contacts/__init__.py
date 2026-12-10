@@ -53,6 +53,9 @@ from . import protocols
 # where the contact list is kept
 from . import stores
 
+# the history of the tables
+from . import migrations
+
 # the contact list
 from .Book import Book as book
 
