@@ -206,7 +206,11 @@ class Mill(standard.Mill, family="pyre.db.dialects.sqlite"):
         # the columns the references name
         fields = tuple(reference.field for reference in fields)
         # the name of the index
-        name = name if name is not None else self._uniqueName(table=table, fields=fields)
+        name = (
+            name
+            if name is not None
+            else self.uniqueName(table=table, columns=[field.name for field in fields])
+        )
         # the fields, in order
         columns = ", ".join(self.identifier(field.name) for field in fields)
         # only a table with an id is on the database
@@ -235,15 +239,17 @@ class Mill(standard.Mill, family="pyre.db.dialects.sqlite"):
             table=table.pyre_name,
         )
 
-    # implementation details
-    def _uniqueName(self, table, fields):
+    # names
+    def uniqueName(self, table, columns):
         """
-        Name the index that keeps the values of {fields}, columns of {table}, unique together,
-        the way postgres names such a constraint
+        Name the index that keeps the values of {columns}, names of columns of {table}, unique
+        together, when it is added to the table once it exists; postgres names such a
+        constraint the same way
         """
-        # the table, the fields, and what the rule is
-        return "_".join([table.pyre_name, *(field.name for field in fields), "key"])
+        # the table, the columns, and what the rule is
+        return "_".join([table.pyre_name, *columns, "key"])
 
+    # implementation details
     def _default(self, table, column):
         """
         Build the declaration of the default of {column} of {table}, if it has one
