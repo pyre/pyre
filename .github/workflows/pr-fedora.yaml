@@ -46,7 +46,10 @@ jobs:
               openssh-server passwd util-linux \
               gcc gcc-c++ gcc-gfortran \
               python3-devel python3-pyyaml python3-ruamel-yaml python3-numpy pybind11-devel \
+              python3-pip \
               gsl-devel hdf5-devel openmpi-devel libpq-devel postgresql-server
+          echo " -- install earthaccess, which fedora does not package"
+          python3 -m pip install "earthaccess>=1"
 
       - name: the user that builds and tests
         run: |
