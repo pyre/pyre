@@ -242,12 +242,15 @@ class EarthAccess(Filesystem):
         """
         # get the package
         import earthaccess
-        from earthaccess.search import DataGranules
 
         # get the authentication state
         auth = earthaccess.__auth__
         # make a query builder, logged in when the session is
-        builder = DataGranules(auth) if auth.authenticated else DataGranules()
+        builder = (
+            earthaccess.DataGranulesQuery(auth)
+            if auth.authenticated
+            else earthaccess.DataGranulesQuery()
+        )
         # attempt to
         try:
             # load the query parameters
