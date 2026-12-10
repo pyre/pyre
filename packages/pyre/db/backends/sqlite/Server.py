@@ -254,8 +254,8 @@ class Server(base.Server, family="pyre.db.servers.sqlite"):
         # the indexes that enforce none of the constraints
         indexes = []
         # go through the indexes of the table
-        for label, unique, origin in self.run(
-            'SELECT name, "unique", origin FROM pragma_index_list(?) ORDER BY name', name
+        for label, unique, origin, partial in self.run(
+            'SELECT name, "unique", origin, partial FROM pragma_index_list(?) ORDER BY name', name
         ).fetchall():
             # the one that enforces the primary key
             if origin == "pk":
@@ -268,8 +268,11 @@ class Server(base.Server, family="pyre.db.servers.sqlite"):
                     "SELECT name FROM pragma_index_info(?) ORDER BY seqno", label
                 ).fetchall()
             )
-            # one that enforces a group of columns unique together
-            if origin == "u":
+            # the name my mill gives the unique index that stands for a group of columns unique
+            # together, added to the table once it existed
+            added = self.sql.uniqueName(table=table, columns=covered)
+            # one that enforces such a group, declared with the table or added to it later
+            if origin == "u" or (unique and not partial and label == added):
                 # is a constraint
                 constraints.append(
                     constraint(
