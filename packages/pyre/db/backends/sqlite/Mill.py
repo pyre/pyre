@@ -48,6 +48,8 @@ class Mill(standard.Mill, family="pyre.db.dialects.sqlite"):
     hasOverriding = False
     # a table gets its references when it is made, since sqlite cannot add one later
     addsReferences = False
+    # nor a check
+    addsChecks = False
     # the version of the library python talks to, which decides what else it has
     version = sqlite3.sqlite_version_info
     # the versions that bring the features that came late: statements that return the rows they
@@ -55,6 +57,10 @@ class Mill(standard.Mill, family="pyre.db.dialects.sqlite"):
     returningSince = (3, 35)
     # and inserts that may meet the rows that are there already
     conflictSince = (3, 24)
+    # the renaming of columns
+    renameSince = (3, 25)
+    # and their removal
+    dropSince = (3, 35)
 
     # what my library has
     @property
@@ -103,7 +109,141 @@ class Mill(standard.Mill, family="pyre.db.dialects.sqlite"):
         # all done
         return
 
+    # changes of tables that exist
+    def addColumn(self, table, field, required=True):
+        """
+        Build the statement that adds {field}, a column of {table}, to the table as it stands in
+        sqlite, which adds neither keys nor columns whose values are unique, and a column that
+        insists on a value only with a default to give the rows there already
+        """
+        # a key, or a column whose values are unique
+        if field._primary or field._unique:
+            # cannot be added
+            raise exceptions.NotSupportedError(
+                diagnostic=(
+                    f"{self.dialect} cannot add the column {table.pyre_name}.{field.name}, whose"
+                    f" values are unique, to a table that exists already"
+                ),
+                table=table.pyre_name,
+                column=field.name,
+            )
+        # a column that insists on a value
+        if field._notNull and required and field.default is None:
+            # needs a default for the rows there already
+            raise exceptions.NotSupportedError(
+                diagnostic=(
+                    f"{self.dialect} cannot add the column {table.pyre_name}.{field.name}, which"
+                    f" insists on a value, without a default"
+                ),
+                table=table.pyre_name,
+                column=field.name,
+            )
+        # the others are added as standard SQL adds them
+        yield from super().addColumn(table=table, field=field, required=required)
+        # all done
+        return
+
+    def requireColumn(self, table, field):
+        """
+        Refuse to make {field}, a column of {table}, insist on a value, since sqlite cannot change
+        a column
+        """
+        # say so
+        raise exceptions.NotSupportedError(
+            diagnostic=(
+                f"{self.dialect} cannot make the column {table.pyre_name}.{field.name} insist on"
+                f" a value once it exists"
+            ),
+            table=table.pyre_name,
+            column=field.name,
+        )
+
+    def dropColumn(self, table, name):
+        """
+        Build the statement that removes the column {name} from {table}, which my library does
+        only from the version that brought it
+        """
+        # a library that cannot
+        if self.version < self.dropSince:
+            # says so, and which version it would take
+            raise exceptions.NotSupportedError(
+                diagnostic=(
+                    f"{self._library()} cannot remove a column; it needs"
+                    f" {self._release(self.dropSince)}"
+                )
+            )
+        # the others remove it as standard SQL does
+        yield from super().dropColumn(table=table, name=name)
+        # all done
+        return
+
+    def renameColumn(self, table, name, field):
+        """
+        Build the statement that renames the column {name} of {table} after {field}, which my
+        library does only from the version that brought it
+        """
+        # a library that cannot
+        if self.version < self.renameSince:
+            # says so, and which version it would take
+            raise exceptions.NotSupportedError(
+                diagnostic=(
+                    f"{self._library()} cannot rename a column; it needs"
+                    f" {self._release(self.renameSince)}"
+                )
+            )
+        # the others rename it as standard SQL does
+        yield from super().renameColumn(table=table, name=name, field=field)
+        # all done
+        return
+
+    def addUnique(self, table, fields, name=None):
+        """
+        Build the statement that requires the values of {fields}, references to columns of
+        {table}, to be unique together across its rows; sqlite adds no constraint to a table that
+        exists, so the rule is a unique index, named after the table and the fields unless it is
+        given {name}
+        """
+        # the columns the references name
+        fields = tuple(reference.field for reference in fields)
+        # the name of the index
+        name = name if name is not None else self._uniqueName(table=table, fields=fields)
+        # the fields, in order
+        columns = ", ".join(self.identifier(field.name) for field in fields)
+        # only a table with an id is on the database
+        table.pyre_landing(action="changed")
+        # every statement starts at the margin
+        self.margin()
+        # build the statement
+        yield self.place(
+            f"CREATE UNIQUE INDEX {self.identifier(name)}"
+            f" ON {self.identifier(table.pyre_name)} ({columns});"
+        )
+        # all done
+        return
+
+    def dropConstraint(self, table, name):
+        """
+        Refuse to remove the constraint {name} from {table}, since sqlite cannot change the
+        constraints of a table that exists; a unique rule it added is an index, dropped as one
+        """
+        # say so
+        raise exceptions.NotSupportedError(
+            diagnostic=(
+                f"{self.dialect} cannot remove the constraint {name} from the table"
+                f" {table.pyre_name}, which exists already"
+            ),
+            table=table.pyre_name,
+        )
+
     # implementation details
+    def _uniqueName(self, table, fields):
+        """
+        Name the index that keeps the values of {fields}, columns of {table}, unique together,
+        the way postgres names such a constraint
+        """
+        # the table, the fields, and what the rule is
+        return "_".join([table.pyre_name, *(field.name for field in fields), "key"])
+
     def _default(self, table, column):
         """
         Build the declaration of the default of {column} of {table}, if it has one

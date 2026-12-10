@@ -79,6 +79,8 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
     generatedValues = ("keep",)
     # whether the language can add a reference to a table that exists already
     addsReferences = True
+    # and a check
+    addsChecks = True
     # the names the language gives the summaries of the rows of a group
     aggregates = {
         "count": "COUNT",
@@ -1052,10 +1054,7 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         # each group of fields whose values are unique together
         for fields, name in table._pyre_uniqueKeys:
             # is a constraint of its own
-            yield self._constraint(
-                name=name,
-                rule=f"UNIQUE ({','.join(self.identifier(field.name) for field in fields)})",
-            )
+            yield self._constraint(name=name, rule=self._uniqueRule(fields=fields))
         # each reference to a table, this one among them
         for fields, referred, targets, name, onDelete, onUpdate in table.pyre_foreignKeys():
             # a reference to the table itself, when it is to be added later
@@ -1076,9 +1075,7 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         # and each check
         for constraint, name in table._pyre_constraints:
             # renders its expression in the context of the table
-            yield self._constraint(
-                name=name, rule=f"CHECK ({self.expression(root=constraint, context=table)})"
-            )
+            yield self._constraint(name=name, rule=self._checkRule(table=table, check=constraint))
         # all done
         return
 
@@ -1187,6 +1184,149 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
         target = f"{self.identifier(table.pyre_name)} ALTER COLUMN {self.identifier(field.name)}"
         # build the statement
         yield self.place(f"ALTER TABLE {target} RESTART WITH {int(start)};")
+        # all done
+        return
+
+    # changes of tables that exist
+    def addColumn(self, table, field, required=True):
+        """
+        Build the statement that adds {field}, a column of {table}, to the table as it stands on
+        the server; without {required}, the column takes rows without a value, so that the rows
+        there already can be given one before it insists on it
+        """
+        # add the column
+        yield self.place(
+            f"{self._alter(table=table)} ADD COLUMN"
+            f" {self._columnDefinition(table=table, field=field, required=required)};"
+        )
+        # all done
+        return
+
+    def fillColumn(self, table, field, value):
+        """
+        Build the statement that gives {value} to {field}, a column of {table}, in each row that
+        has no value for it
+        """
+        # only a table with an id is on the database
+        table.pyre_landing(action="changed")
+        # the column
+        name = self.identifier(field.name)
+        # and the literal of the value
+        literal = self._literals.literal(table=table, column=field, value=value)
+        # every statement starts at the margin
+        self.margin()
+        # build the statement
+        yield self.place(
+            f"UPDATE {self.identifier(table.pyre_name)} SET {name} = {literal} WHERE {name} IS NULL;"
+        )
+        # all done
+        return
+
+    def requireColumn(self, table, field):
+        """
+        Build the statement that makes {field}, a column of {table}, insist on a value in every
+        row
+        """
+        # insist on the value
+        yield self.place(
+            f"{self._alter(table=table)} ALTER COLUMN {self.identifier(field.name)} SET NOT NULL;"
+        )
+        # all done
+        return
+
+    def dropColumn(self, table, name):
+        """
+        Build the statement that removes the column {name} from {table}, with its values
+        """
+        # remove the column
+        yield self.place(f"{self._alter(table=table)} DROP COLUMN {self.identifier(name)};")
+        # all done
+        return
+
+    def renameColumn(self, table, name, field):
+        """
+        Build the statement that renames the column {name} of {table} after {field}
+        """
+        # rename the column
+        yield self.place(
+            f"{self._alter(table=table)} RENAME COLUMN"
+            f" {self.identifier(name)} TO {self.identifier(field.name)};"
+        )
+        # all done
+        return
+
+    def addUnique(self, table, fields, name=None):
+        """
+        Build the statement that requires the values of {fields}, references to columns of
+        {table}, to be unique together across its rows; the constraint goes by {name} when it is
+        given one
+        """
+        # the rule, over the columns the references name
+        rule = self._uniqueRule(fields=tuple(reference.field for reference in fields))
+        # add the constraint
+        yield self.place(
+            f"{self._alter(table=table)} ADD {self._constraint(name=name, rule=rule)};"
+        )
+        # all done
+        return
+
+    def addReference(
+        self, table, fields, referred, targets, name=None, onDelete=None, onUpdate=None
+    ):
+        """
+        Build the statement that makes {fields}, references to columns of {table}, refer to
+        {targets}, the fields of {referred} in the same order; the constraint goes by {name} when
+        it is given one, and {onDelete} and {onUpdate} are its actions
+        """
+        # a language that cannot add a reference to a table that exists
+        if not self.addsReferences:
+            # says so
+            raise exceptions.NotSupportedError(
+                diagnostic=(
+                    f"{self.dialect} cannot add a reference to the table {table.pyre_name},"
+                    f" which exists already"
+                )
+            )
+        # the rule of the reference
+        rule = self._foreignKey(
+            fields=fields, table=referred, targets=targets, onDelete=onDelete, onUpdate=onUpdate
+        )
+        # add the constraint
+        yield self.place(
+            f"{self._alter(table=table)} ADD {self._constraint(name=name, rule=rule)};"
+        )
+        # all done
+        return
+
+    def addCheck(self, table, check, name=None):
+        """
+        Build the statement that requires every row of {table} to pass {check}, an expression in
+        the context of the table; the constraint goes by {name} when it is given one
+        """
+        # a language that cannot add a check to a table that exists
+        if not self.addsChecks:
+            # says so
+            raise exceptions.NotSupportedError(
+                diagnostic=(
+                    f"{self.dialect} cannot add a check to the table {table.pyre_name},"
+                    f" which exists already"
+                )
+            )
+        # the rule of the check
+        rule = self._checkRule(table=table, check=check)
+        # add the constraint
+        yield self.place(
+            f"{self._alter(table=table)} ADD {self._constraint(name=name, rule=rule)};"
+        )
+        # all done
+        return
+
+    def dropConstraint(self, table, name):
+        """
+        Build the statement that removes the constraint {name} from {table}
+        """
+        # remove the constraint
+        yield self.place(f"{self._alter(table=table)} DROP CONSTRAINT {self.identifier(name)};")
         # all done
         return
 
@@ -1824,6 +1964,73 @@ class Mill(SQL, family="pyre.db.dialects.standard"):
             return rule
         # the others are declared by name
         return f"CONSTRAINT {self.identifier(name)} {rule}"
+
+    def _uniqueRule(self, fields):
+        """
+        Build the rule that keeps the values of {fields} unique together across the rows of their
+        table
+        """
+        # name the fields, in order
+        return f"UNIQUE ({','.join(self.identifier(field.name) for field in fields)})"
+
+    def _checkRule(self, table, check):
+        """
+        Build the rule that every row of {table} pass {check}, an expression in the context of
+        the table
+        """
+        # render the expression
+        return f"CHECK ({self.expression(root=check, context=table)})"
+
+    def _alter(self, table):
+        """
+        Build the opening of the statements that change {table} as it stands on the server
+        """
+        # only a table with an id is on the database
+        table.pyre_landing(action="changed")
+        # every statement starts at the margin
+        self.margin()
+        # name the table
+        return f"ALTER TABLE {self.identifier(table.pyre_name)}"
+
+    def _columnDefinition(self, table, field, required):
+        """
+        Build the definition of {field}, a column of {table}, on a line of its own, as a change
+        of the table adds it; without {required}, the column takes rows without a value
+        """
+        # the type of the column
+        declaration = self._columns.declare(table=table, column=field)
+        # follows its name
+        definition = f"{self.identifier(field.name)} {declaration}"
+        # then its default
+        definition += self._default(table=table, column=field)
+        # whether it is the key of the table
+        if field._primary:
+            # says so
+            definition += " PRIMARY KEY"
+        # whether it insists on a value, when it is to
+        if field._notNull and required:
+            # says so
+            definition += " NOT NULL"
+        # whether its values are unique
+        if field._unique:
+            # says so
+            definition += " UNIQUE"
+        # and the table it refers to, if any
+        if field._foreign:
+            # names it, and its actions
+            definition += " " + self._references(
+                table=field._foreign.table, targets=field._foreign.targets()
+            )
+            # the action for the change of a key comes first
+            if field._foreign.update:
+                # when there is one
+                definition += f" ON UPDATE {field._foreign.update}"
+            # and the one for a removal follows it
+            if field._foreign.delete:
+                # when there is one
+                definition += f" ON DELETE {field._foreign.delete}"
+        # hand it over
+        return definition
 
     def _foreignKey(self, fields, table, targets, onDelete=None, onUpdate=None):
         """
