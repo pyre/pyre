@@ -94,7 +94,9 @@ order it must happen, with the reason for each step and how to check it.
    job installs the sdist in another, and both run `etc/ci/bindings.py` there. Prove the path by
    hand as well before tagging:
 
-   - `python -m build --sdist` from a clean checkout produces `dist/pyre-*.tar.gz`
+   - the sdist that `pypi-testpypi` uploads to TestPyPI, below, is the one these checks use,
+     since the same kind of workflow builds the sdist of the release; where `build` is
+     installed, `python -m build --sdist` from a clean checkout makes an equivalent one
    - **the sdist installs with its bindings.** `etc/release/wheel-check.sh` takes the sdist as
      well as a wheel: pip builds it in a fresh environment, as it does on a host without a
      matching wheel, and the check fails unless `pyre.libpyre` and `journal.libjournal` are
@@ -222,8 +224,11 @@ order it must happen, with the reason for each step and how to check it.
     `releases/download/vX.Y.Z/pyre-boot.zip`, so the asset name is fixed.
 
 11. **Verify the bootstrap, both ways.** On a host without `pyre`, or in a fresh environment,
-    `mm` from the `mm` repository downloads the bundle and runs; that exercises only the
-    `sys.path` bootstrap. The installer is a separate path: in a fresh conda environment with
+    `bin/mm` from the extracted tag tarball downloads the bundle and runs; that exercises only
+    the `sys.path` bootstrap. Its pin names the new release since step 3, while the driver in
+    the `mm` repository names the previous one until step 14. The driver finds its make engine
+    at `share/mm/make` beside it, so a copy of the script on its own does not run, and it needs
+    GNU make 4.4 on `PATH`. The installer is a separate path: in a fresh conda environment with
     what the core needs, and no `pyre` importable
 
     ```
@@ -285,12 +290,24 @@ order it must happen, with the reason for each step and how to check it.
     imports `pyre`, `journal` and `pyre.h5` and asserts the extensions loaded, allocates
     through `pyre.memory`, opens a journal channel, and checks the templates under
     `pyre.prefix`; the `ctest` it once ran found no tests and passed vacuously for years.
-    The Azure macOS runners lose legs to `conda.anaconda.org` timeouts; a comment of
-    `@conda-forge-admin, please restart ci` reruns the matrix. Merge when it is green; the
-    packages appear on `api.anaconda.org` within the hour and on the CDN some time after.
-    `micromamba search` answers from a cache that `--repodata-ttl 0` does not refresh, so read
-    `https://conda.anaconda.org/conda-forge/<subdir>/repodata.json` directly. Then install the
-    version into a fresh environment and repeat the recipe's checks by hand.
+    Legs fail on the network: the Azure macOS runners on `conda.anaconda.org` timeouts, the
+    linux legs on pulling their image from quay.io. Such a leg is rerun, never fixed in the
+    recipe; a comment of `@conda-forge-admin, please restart ci` reruns the matrix, and GitHub
+    reruns a single failed job. Merge when it is green; the packages appear on
+    `api.anaconda.org` within the hour, as many files as the previous release had, and on the
+    CDN some time after. micromamba keeps the channel's shard index in its package cache and
+    reuses it even with `--repodata-ttl 0`, so a search, or an environment made from the usual
+    cache, can miss a version the channel already lists. Read
+    `https://conda.anaconda.org/conda-forge/<subdir>/repodata.json.zst` directly to see the
+    upload, and make the fresh environment for the recipe's checks with `CONDA_PKGS_DIRS`
+    pointing at an empty folder, which gives it an index of its own:
+
+    ```
+    CONDA_PKGS_DIRS=<empty dir> micromamba create -p <env> -c conda-forge \
+        pyre=X.Y.Z python pyyaml ruamel.yaml
+    ```
+
+    Then repeat the recipe's checks by hand in that environment.
 
 ## After the release
 
