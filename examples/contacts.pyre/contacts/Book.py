@@ -33,6 +33,8 @@ class Book(contacts.component, family="contacts.books.book", implements=contacts
 
     # the tables, each after the ones it refers to
     tables = contacts.schema.tables
+    # and their history
+    history = contacts.migrations.history
 
     # obligations
     @contacts.export
@@ -49,10 +51,16 @@ class Book(contacts.component, family="contacts.books.book", implements=contacts
             return self
         # connect
         server = self.store.server().attach()
+        # a database without any of my tables
+        fresh = all(server.describe(table=table) is None for table in self.tables)
         # go through my tables, each after the ones it refers to
         for table in self.tables:
             # and make each one that is missing
             server.createTable(table=table, existOk=True)
+        # tables made from nothing
+        if fresh:
+            # are at the version of their declarations
+            self.history.stamp(server=server)
         # let go
         server.detach()
         # all done
@@ -106,6 +114,70 @@ class Book(contacts.component, family="contacts.books.book", implements=contacts
         """
         # my store knows
         return self.store.status()
+
+    @contacts.export
+    def version(self, **kwds):
+        """
+        The version of my tables my database records, and the one their declarations reach
+        """
+        # connect
+        server = self.store.server().attach()
+        # carefully
+        try:
+            # ask the history
+            recorded = self.history.recorded(server=server)
+        # whatever happens
+        finally:
+            # let go
+            server.detach()
+        # the two versions
+        return {"recorded": recorded, "declared": self.history.version}
+
+    @contacts.export
+    def draft(self, **kwds):
+        """
+        Write the module of the step that would take my tables to their declarations
+        """
+        # connect
+        server = self.store.server().attach()
+        # carefully
+        try:
+            # ask the history
+            return self.history.draft(server=server)
+        # whatever happens
+        finally:
+            # let go
+            server.detach()
+
+    @contacts.export
+    def migrate(self, **kwds):
+        """
+        Take my tables to the version of their declarations, a step at a time; a database that
+        records no version is adopted when it holds them as they are declared; hand back the
+        versions reached, or {None} when the database cannot be taken there
+        """
+        # connect
+        server = self.store.server().attach()
+        # carefully
+        try:
+            # a database that records no version
+            if self.history.recorded(server=server) is None:
+                # is adopted at the version of the declarations
+                return (self.history.adopt(server=server),)
+            # the others take the steps they miss
+            return self.history.migrate(server=server)
+        # if the database cannot be taken there
+        except contacts.db.exceptions.VersionError as error:
+            # make a channel
+            channel = journal.error("contacts.migrate")
+            # say why
+            channel.log(error.diagnostic)
+            # and give no answer
+            return None
+        # whatever happens
+        finally:
+            # let go
+            server.detach()
 
     @contacts.export
     def ingest(self, paths, day=None, **kwds):
@@ -196,6 +268,12 @@ class Book(contacts.component, family="contacts.books.book", implements=contacts
         try:
             # make my tables, with the rows, keys and indexes they have in the source
             target.reproduce(source=origin, tables=self.tables)
+            # the version of the tables the source records
+            version = self.history.recorded(server=origin)
+            # when it records one
+            if version is not None:
+                # is mine too
+                self.history.stamp(server=target, version=version)
         # whatever happens
         finally:
             # let go of my store

@@ -26,6 +26,11 @@ class Cluster(contacts.shells.panel, family="contacts.cli.cluster"):
     disposable.default = False
     disposable.doc = "whether 'remove' may delete the database, with everything in it"
 
+    # where the draft of the next step of the history of the tables goes
+    output = contacts.properties.path()
+    output.default = None
+    output.doc = "the file of the draft of the next step; unset, it is named after its version"
+
     # interface
     @contacts.export(tip="make whatever the contact list is missing, and start its server")
     def init(self, **kwds) -> int:
@@ -87,6 +92,75 @@ class Cluster(contacts.shells.panel, family="contacts.cli.cluster"):
         self.book.remove(disposable=self.disposable)
         # and show where it stands
         return self.show()
+
+    @contacts.export(tip="show the version of the tables, and the one their declarations reach")
+    def version(self, **kwds) -> int:
+        """
+        Show the version of the tables the database records, and the one their declarations
+        reach
+        """
+        # ask the contact list
+        versions = self.book.version()
+        # make a channel
+        channel = journal.info("contacts.cluster")
+        # say what the database records
+        channel.line(f"the database records version {versions['recorded']} of the tables")
+        # and what the declarations reach
+        channel.line(f"their declarations reach version {versions['declared']}")
+        # flush
+        channel.log()
+        # all done
+        return 0
+
+    @contacts.export(tip="write the draft of the step that takes the tables to their declarations")
+    def draft(self, **kwds) -> int:
+        """
+        Write the module of the step that would take the tables of the database to their
+        declarations, for review before it is saved among the steps of their history
+        """
+        # the draft
+        text = self.book.draft()
+        # the file it goes to: the one i was given, or one named after the version it reaches
+        output = (
+            contacts.primitives.path(f"v{self.book.history.version + 1}.py")
+            if self.output is None
+            else self.output
+        )
+        # write it
+        with open(output, "w") as stream:
+            # all of it
+            print(text, file=stream, end="")
+        # make a channel
+        channel = journal.info("contacts.cluster")
+        # and say where it went
+        channel.log(f"the draft of the next step is in {output}")
+        # all done
+        return 0
+
+    @contacts.export(tip="take the tables to the version of their declarations")
+    def migrate(self, **kwds) -> int:
+        """
+        Take the tables of the database to the version of their declarations, one step at a
+        time, and say which versions they reached
+        """
+        # migrate
+        reached = self.book.migrate()
+        # a migration that was refused
+        if reached is None:
+            # has said why
+            return 1
+        # make a channel
+        channel = journal.info("contacts.cluster")
+        # when the tables reached some versions
+        if reached:
+            # name them
+            channel.log(f"the tables reached version {', '.join(map(str, reached))}")
+        # otherwise
+        else:
+            # say there was nothing to do
+            channel.log("the tables are at the version of their declarations")
+        # all done
+        return 0
 
     # implementation details
     def show(self) -> int:
