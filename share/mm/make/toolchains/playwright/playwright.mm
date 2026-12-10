@@ -9,7 +9,7 @@
 # environment and owns its own browser binaries, so a project's test suite never reinstalls it
 toolchain.playwright.doc := "node end-to-end browser automation; owns its browsers"
 toolchain.playwright.kind := node
-toolchain.playwright.version := 1.63.0
+toolchain.playwright.version := 1.65.2
 
 # the browser engines to fetch; a suite picks the ones it drives, and the rest are on hand for
 # reproducing engine specific behavior by hand

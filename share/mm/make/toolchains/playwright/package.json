@@ -1,10 +1,10 @@
 {
     "name": "mm-toolchain-playwright",
-    "version": "1.63.0",
+    "version": "1.65.2",
     "private": true,
     "description": "pinned playwright toolchain managed by mm",
     "dependencies": {
-        "@playwright/test": "1.63.0",
+        "@playwright/test": "1.65.2",
         "mm-playwright": "file:mm-playwright"
     }
 }
