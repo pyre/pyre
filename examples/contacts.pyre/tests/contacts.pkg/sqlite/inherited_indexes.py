@@ -50,6 +50,8 @@ def test():
         for table in schema.tables
         if issubclass(table, mixin)
     }
+    # along with the one the people declare on their own, which finds them by their name
+    expected.add("people_name_index")
     # are the indexes of the database
     assert names == expected, names ^ expected
     # disconnect
