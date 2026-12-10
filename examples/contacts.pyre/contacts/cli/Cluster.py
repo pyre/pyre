@@ -103,8 +103,12 @@ class Cluster(contacts.shells.panel, family="contacts.cli.cluster"):
         versions = self.book.version()
         # make a channel
         channel = journal.info("contacts.cluster")
+        # the version the database records
+        recorded = versions["recorded"]
+        # said in words, when there is none
+        spelled = "no version" if recorded is None else f"version {recorded}"
         # say what the database records
-        channel.line(f"the database records version {versions['recorded']} of the tables")
+        channel.line(f"the database records {spelled} of the tables")
         # and what the declarations reach
         channel.line(f"their declarations reach version {versions['declared']}")
         # flush
