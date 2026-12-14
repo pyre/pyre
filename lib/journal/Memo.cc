@@ -175,8 +175,8 @@ pyre::journal::Memo::footer(
     if (chronicler_t::decor() > 2) {
         // look for the application name
         auto loc = notes.find("application");
-        // if it's there
-        if (loc != notes.end()) {
+        // if an application has registered one
+        if (loc != notes.end() && !loc->second.empty()) {
             // get the value
             auto app = loc->second;
             // render the app name
