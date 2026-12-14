@@ -28,9 +28,11 @@ def test():
 
     # the page should be empty
     assert tuple(channel.page) == ()
-    # verify the metadata
-    assert channel.notes["application"] == "journal"
+    # the application has no name until one registers
+    assert channel.notes["application"] == ""
+    # the channel carries its own name
     assert channel.notes["channel"] == channel.name
+    # and its severity
     assert channel.notes["severity"] == channel.severity
 
     # make a channel with name and detail
@@ -72,11 +74,13 @@ def test():
     # and fatal
     assert channel.fatal is True
 
-    # verify setter for detail
+    # set the detail
     channel.detail = 3
+    # and verify that the assignment sticks
     assert channel.detail == 3
-    # verify setter for dent
+    # set the dent
     channel.dent = 3
+    # and verify that the assignment sticks
     assert channel.dent == 3
 
     # all done

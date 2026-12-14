@@ -26,9 +26,11 @@ def test():
 
     # the page should be empty
     assert channel.page == []
-    # verify the metadata
-    assert channel.notes["application"] == "journal"
+    # the application has no name until one registers
+    assert channel.notes["application"] == ""
+    # the channel carries its own name
     assert channel.notes["channel"] == channel.name
+    # and its severity
     assert channel.notes["severity"] == channel.severity
 
     # all done
