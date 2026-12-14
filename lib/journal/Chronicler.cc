@@ -67,6 +67,9 @@ initializeDecor() -> chronicler_t::detail_type;
 static auto
 initializeDetail() -> chronicler_t::detail_type;
 
+static auto
+initializeTag() -> chronicler_t::tag_type;
+
 // the initializer
 void
 chronicler_t::init(int argc, char * argv[])
@@ -125,6 +128,14 @@ chronicler_t::init(int argc, char * argv[])
         }
     }
 
+    // check for the note that tags the messages
+    const auto & tagName = commands["tag"];
+    // if there
+    if (!tagName.empty()) {
+        // install it
+        tag(tagName);
+    }
+
     // check for debug channels
     auto & debug = commands["debug"];
     // if there
@@ -135,7 +146,7 @@ chronicler_t::init(int argc, char * argv[])
         debug_t::activateChannels(channels);
     }
 
-    // all dome
+    // all done
     return;
 }
 
@@ -269,6 +280,7 @@ chronicler_t::prune(const device_type & device, visited_type & visited)
 chronicler_t::margin_type chronicler_t::_margin = { "  " };
 chronicler_t::detail_type chronicler_t::_decor { initializeDecor() };
 chronicler_t::detail_type chronicler_t::_detail { initializeDetail() };
+chronicler_t::tag_type chronicler_t::_tag { initializeTag() };
 chronicler_t::notes_type chronicler_t::_notes { initializeGlobals() };
 chronicler_t::device_type chronicler_t::_device { std::make_shared<console_t>() };
 
@@ -336,6 +348,25 @@ initializeDetail() -> chronicler_t::detail_type
     // return the detail level; note that this implementation makes it impossible to set
     // its value to zero from the environment
     return level;
+}
+
+
+auto
+initializeTag() -> chronicler_t::tag_type
+{
+    // by default, messages are tagged with the name of the application
+    chronicler_t::tag_type tag = "application";
+
+    // try to read the {JOURNAL_TAG} environment variable
+    const char * setting = std::getenv("JOURNAL_TAG");
+    // if it names a note
+    if (setting != nullptr && *setting != '\0') {
+        // tag with that one
+        tag = setting;
+    }
+
+    // hand off the name of the note
+    return tag;
 }
 
 

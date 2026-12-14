@@ -50,10 +50,20 @@ pyre::journal::Alert::header(
     // and get the reset sequence
     auto resetColor = palette["reset"];
 
-    // try to lookup the application name
-    auto cursor = notes.find("application");
-    // if it's there, use it; otherwise use the {severity}
-    auto tag = (cursor != notes.end()) ? cursor->second : severity;
+    // the severity tags the entries that have nothing better to show
+    auto tag = severity;
+    // the user's choice of note comes first, and then the name of the application
+    for (const auto & name : { chronicler_t::tag(), chronicler_t::tag_type("application") }) {
+        // look for the note in the entry
+        auto cursor = notes.find(name);
+        // if the entry has a value for it
+        if (cursor != notes.end() && !cursor->second.empty()) {
+            // it becomes the tag
+            tag = cursor->second;
+            // and the search is over
+            break;
+        }
+    }
     // inject
     buffer
         // the tag, along with a space
