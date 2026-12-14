@@ -72,7 +72,7 @@ pyre::journal::py::chronicler(py::module & m)
         // the docstring
         "access the default device");
 
-    // device
+    // margin
     cls.def_property_static(
         "margin",
         // the getter
@@ -89,6 +89,24 @@ pyre::journal::py::chronicler(py::module & m)
         },
         // the docstring
         "access the default margin");
+
+    // tag
+    cls.def_property_static(
+        "tag",
+        // the getter
+        [](py::object) -> chronicler_t::tag_type {
+            // ask {chronicler_t}
+            return chronicler_t::tag();
+        },
+        // the setter
+        [](py::object, chronicler_t::tag_type tag) -> void {
+            // set the new tag
+            chronicler_t::tag(tag);
+            // all done
+            return;
+        },
+        // the docstring
+        "access the name of the note that tags the messages meant for users");
 
     // global metadata
     cls.def_property_readonly_static(
