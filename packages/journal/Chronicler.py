@@ -111,14 +111,9 @@ class Chronicler(metaclass=pyre.patterns.singleton):
         # and if neither named one, the class default
         self.tag = tag if tag else type(self).tag
 
-        # the global metadata; can't be empty
-        self.notes = (
-            notes
-            if notes is not None
-            else {
-                "application": "journal",  # this key is required; applications should override
-            }
-        )
+        # the global metadata: what the caller supplied, or a table with room for the name of the
+        # application, which stays empty until one registers
+        self.notes = notes if notes is not None else {"application": ""}
 
         # if whoever initialized the journal did not express an opinion regarding the device
         if device is None:
