@@ -314,7 +314,7 @@ from .ASCII import ASCII as ascii
 # administrative
 def copyright():
     """
-    Return the journal copyright note
+    Print the journal copyright note
     """
     # print it
     return print(meta.header)

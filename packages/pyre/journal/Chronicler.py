@@ -30,7 +30,7 @@ class Chronicler(pyre.component, family="pyre.journal.chronicler", implements=Jo
     # how much of its metadata a message shows
     decor = pyre.properties.int()
     decor.default = 1
-    decor.doc = "the default state of all application channels"
+    decor.doc = "the level of decoration that is included in the output"
 
     # the highest level of detail that makes it to the output
     detail = pyre.properties.int()
