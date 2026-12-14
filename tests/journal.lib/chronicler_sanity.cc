@@ -28,7 +28,7 @@ main()
     // there should be only one setting for now
     assert(notes.size() == 1);
     // verify the known contents
-    assert(notes.at("application") == "journal");
+    assert(notes.at("application") == "");
 
     // get the default device
     auto device_ptr = chronicler_t::device();

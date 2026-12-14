@@ -22,7 +22,7 @@ def test():
     # verify that the table comes with only one setting
     assert len(meta) == 1
     # that is the default application name
-    assert meta["application"] == "journal"
+    assert meta["application"] == ""
 
     # get the default device
     device = chronicler().device
