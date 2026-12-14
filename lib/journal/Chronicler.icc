@@ -68,6 +68,24 @@ pyre::journal::Chronicler::margin(margin_type margin) -> void
 
 
 auto
+pyre::journal::Chronicler::tag() -> tag_type
+{
+    // easy enough
+    return _tag;
+}
+
+
+auto
+pyre::journal::Chronicler::tag(tag_type tag) -> void
+{
+    // install the new value
+    _tag = tag;
+    // all done
+    return;
+}
+
+
+auto
 pyre::journal::Chronicler::notes() -> notes_type &
 {
     // grant access to my global metadata

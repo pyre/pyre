@@ -25,6 +25,8 @@ public:
     using detail_type = detail_t;
     // the margin type
     using margin_type = string_type;
+    // the name of the note that tags the messages meant for users
+    using tag_type = key_t;
     // global metadata
     using key_type = key_t;
     using value_type = value_t;
@@ -72,6 +74,12 @@ public:
     static inline auto margin() -> margin_type;
     static inline auto margin(margin_type) -> void;
 
+    // the name of the note whose value tags the messages meant for users; an entry that carries
+    // no value for it is tagged with the application name, or with its severity when there is
+    // no application name either
+    static inline auto tag() -> tag_type;
+    static inline auto tag(tag_type) -> void;
+
     // metadata
     static inline auto notes() -> notes_type &;
     // device support
@@ -106,6 +114,7 @@ private:
     static detail_type _decor;
     static detail_type _detail;
     static string_type _margin;
+    static tag_type _tag;
 
     // disallow
 private:
