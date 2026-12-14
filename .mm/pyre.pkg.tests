@@ -128,6 +128,10 @@ tests.pyre.pkg.filesystem.local_vanish.pre := \
 
 
 # special cases
+# the application that leaves its journal settings to the environment finds them there
+tests.pyre.pkg.journal.environment.cases := journal.environment.settings
+journal.environment.settings.harness := JOURNAL_DECOR=3 JOURNAL_DETAIL=5 JOURNAL_TAG=severity
+
 # the following require launch support
 tests.pyre.pkg.components.component_aliases.argv := --functor.μ=0.10 --gaussian.σ=0.10
 

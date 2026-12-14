@@ -1972,6 +1972,8 @@ pyre_test_python_testcase(tests/pyre.pkg/http/server_shutdown.py)
 #
 pyre_test_python_testcase(tests/pyre.pkg/journal/sanity.py)
 pyre_test_python_testcase(tests/pyre.pkg/journal/app.py)
+pyre_test_python_testcase_env(tests/pyre.pkg/journal/environment.py
+  "JOURNAL_DECOR=3;JOURNAL_DETAIL=5;JOURNAL_TAG=severity")
 pyre_test_python_testcase(tests/pyre.pkg/journal/tagged.py)
 pyre_test_python_testcase(tests/pyre.pkg/journal/untagged.py)
 
