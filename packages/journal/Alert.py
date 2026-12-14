@@ -9,7 +9,7 @@
 from .Renderer import Renderer
 
 
-# the renderer or user-facing essages
+# the renderer of user-facing messages
 class Alert(Renderer):
     """
     The renderer of user-facing messages
@@ -30,17 +30,31 @@ class Alert(Renderer):
 
         # get the notes
         notes = entry.notes
-        # get the metadata
+        # get the name of the channel
         channel = notes["channel"]
+        # and its severity
         severity = notes["severity"]
-        application = notes["application"]
 
-        # get the colors
+        # get the sequence that ends a decoration
         resetColor = palette["reset"]
+        # and the one that marks the severity
         severityColor = palette[severity]
 
-        # tag using either the app name or the channel severity
-        tag = application or severity
+        # grab the chronicler
+        from . import chronicler
+
+        # the severity tags the entries that have nothing better to show
+        tag = severity
+        # the user's choice of note comes first, and then the name of the application
+        for name in (chronicler.tag, "application"):
+            # look for the note in the entry
+            value = notes.get(name)
+            # if the entry has a value for it
+            if value is not None and value != "":
+                # it becomes the tag
+                tag = str(value)
+                # and the search is over
+                break
         # generate
         buffer = [
             severityColor,
@@ -76,9 +90,11 @@ class Alert(Renderer):
         # get the metadata
         severity = notes["severity"]
 
-        # get the colors
+        # get the sequence that ends a decoration
         resetColor = palette["reset"]
+        # the one that decorates the text of the message
         bodyColor = palette["body"]
+        # and the one that marks the severity
         severityColor = palette[severity]
 
         # otherwise, go through the page contents
@@ -107,8 +123,9 @@ class Alert(Renderer):
         # and the name of the channel
         channel = notes["channel"]
 
-        # get the colors
+        # get the sequence that ends a decoration
         resetColor = palette["reset"]
+        # and the one that marks the severity
         severityColor = palette[severity]
 
         # set up the marker
@@ -232,9 +249,13 @@ class Alert(Renderer):
         return
 
     # implementation details
+    # the width of the page, which bounds how much of a long filename the footer shows
     maxlen = 80
+    # what leads the lines of a header
     headerMarker = " >> "
+    # what leads each line of the message
     bodyMarker = " -- "
+    # what leads each line of the footer
     footerMarker = " .. "
 
 

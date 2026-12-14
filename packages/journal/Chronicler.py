@@ -20,11 +20,18 @@ class Chronicler(metaclass=pyre.patterns.singleton):
     """
 
     # public data
+    # the metadata every entry carries; the constructor builds the table
     notes = None
+    # where entries go by default; the constructor picks one
     device = None
+    # how much of its metadata a message shows
     decor = 1
+    # the highest level of detail that makes it to the output
     detail = 1
+    # what each level of indentation adds to the front of a line
     margin = " " * 2
+    # the name of the note whose value tags the messages meant for users
+    tag = "application"
 
     # interface
     @staticmethod
@@ -80,10 +87,12 @@ class Chronicler(metaclass=pyre.patterns.singleton):
         device=device,
         margin=margin,
         notes=notes,
+        tag=None,
         **kwds,
     ):
         """
-        Set up the global state, taking the levels the caller leaves out from the environment
+        Set up the global state, taking the levels and the {tag} the caller leaves out from the
+        environment
         """
         # chain up
         super().__init__(**kwds)
@@ -97,6 +106,10 @@ class Chronicler(metaclass=pyre.patterns.singleton):
         self.detail = detail if detail is not None else type(self).detail
         # the default margin
         self.margin = margin
+        # the note that tags the messages: the caller's choice, or what the environment says
+        tag = tag if tag is not None else os.environ.get("JOURNAL_TAG")
+        # and if neither named one, the class default
+        self.tag = tag if tag else type(self).tag
 
         # the global metadata; can't be empty
         self.notes = (
