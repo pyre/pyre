@@ -11,6 +11,9 @@ import pyre
 
 # the app
 class Config(pyre.application):
+    """
+    Display information about the pyre installation
+    """
 
     # information the user can ask for
     version = pyre.properties.bool(default=False)
