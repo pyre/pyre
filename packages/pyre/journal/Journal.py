@@ -15,19 +15,31 @@ class Journal(pyre.protocol, family="pyre.journal"):
     Specification of the manager of the application journal channels
     """
 
-    # user configurable tate
+    # user configurable state
+    # how much of its metadata a message shows; the journal keeps its own level while this is unset
     decor = pyre.properties.int()
-    decor.default = 1
-    decor.doc = "the default state of all application channels"
+    decor.default = None
+    decor.doc = "the level of decoration that is included in the output"
 
+    # the highest level of detail that makes it to the output; the journal keeps its own while
+    # this is unset
     detail = pyre.properties.int()
-    detail.default = 2
+    detail.default = None
     detail.doc = "the maximum level of detail that is included in the output"
 
+    # what each level of indentation adds to the front of a line; the journal keeps its own while
+    # this is unset
     margin = pyre.properties.str()
-    margin.default = "  "
+    margin.default = None
     margin.doc = "the decoration to add to indented output"
 
+    # the note whose value tags the messages meant for users; the journal keeps its own choice
+    # while this is unset
+    tag = pyre.properties.str()
+    tag.default = None
+    tag.doc = "the name of the note that tags the messages"
+
+    # the channels whose state the user controls
     channels = pyre.properties.list(schema=pyre.properties.tuple(schema=pyre.properties.str()))
     channels.doc = "the list of channels to place under the control of the user"
 

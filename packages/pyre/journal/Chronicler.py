@@ -27,25 +27,28 @@ class Chronicler(pyre.component, family="pyre.journal.chronicler", implements=Jo
     """
 
     # configurable state
-    # how much of its metadata a message shows
+    # how much of its metadata a message shows; the journal keeps its own level while this is unset
     decor = pyre.properties.int()
-    decor.default = 1
+    decor.default = None
     decor.doc = "the level of decoration that is included in the output"
 
-    # the highest level of detail that makes it to the output
+    # the highest level of detail that makes it to the output; the journal keeps its own while
+    # this is unset
     detail = pyre.properties.int()
-    detail.default = 2
+    detail.default = None
     detail.doc = "the maximum level of detail that is included in the output"
 
-    # what each level of indentation adds to the front of a line
+    # what each level of indentation adds to the front of a line; the journal keeps its own while
+    # this is unset
     margin = pyre.properties.str()
-    margin.default = "  "
+    margin.default = None
     margin.doc = "the decoration to add to indented output"
 
-    # the note whose value tags the messages meant for users
+    # the note whose value tags the messages meant for users; the journal keeps its own choice
+    # while this is unset
     tag = pyre.properties.str()
     tag.default = None
-    tag.doc = "the name of the note that tags the messages; the journal picks when this is unset"
+    tag.doc = "the name of the note that tags the messages"
 
     # the channels whose state the user controls
     channels = pyre.properties.list(schema=pyre.properties.tuple(schema=pyre.properties.str()))
@@ -99,12 +102,18 @@ class Chronicler(pyre.component, family="pyre.journal.chronicler", implements=Jo
         # chain up
         yield from super().pyre_configured(**kwds)
 
-        # transfer my state to the chronicler: the decoration level
-        journal.decor(level=self.decor)
-        # the maximum level of detail
-        journal.detail(level=self.detail)
-        # and the decoration of indented lines
-        journal.margin(margin=self.margin)
+        # if the user picked a decoration level
+        if self.decor is not None:
+            # tell the chronicler
+            journal.decor(level=self.decor)
+        # if the user picked a maximum level of detail
+        if self.detail is not None:
+            # tell the chronicler
+            journal.detail(level=self.detail)
+        # if the user picked the decoration of indented lines
+        if self.margin is not None:
+            # tell the chronicler
+            journal.margin(margin=self.margin)
         # if the user picked the note that tags the messages
         if self.tag is not None:
             # tell the chronicler
