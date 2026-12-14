@@ -14,10 +14,13 @@ from . import meta
 # load the exception hierarchy, which both implementations share
 from . import exceptions
 
-# publish the exceptions
+# publish the exceptions: the base of the hierarchy
 JournalError = exceptions.JournalError
+# what fatal firewalls raise
 FirewallError = exceptions.FirewallError
+# what fatal debug channels raise
 DebugError = exceptions.DebugError
+# and what the fatal channels meant for users raise
 ApplicationError = exceptions.ApplicationError
 
 # set up a marker about whether we are going to load and publish the bindings
@@ -154,6 +157,21 @@ if without_libjournal:
         # all done
         return
 
+    # convenience function to set or report the note that tags the messages meant for users
+    def tag(name=None):
+        """
+        Tag the messages meant for users with the value of the note called {name}; without one,
+        report the current setting
+        """
+        # if there is no new setting
+        if name is None:
+            # report the current one
+            return chronicler.tag
+        # otherwise, tag with the value of {name}
+        chronicler.tag = name
+        # all done
+        return
+
 
 # if we have access to the bindings
 else:
@@ -161,21 +179,30 @@ else:
     # publish the keeper of the global state
     chronicler = libjournal.Chronicler
 
-    # devices
+    # the devices: the one that discards its entries
     trash = libjournal.Trash
+    # the one that writes them to a file
     file = libjournal.File
+    # the one that prints them on the standard output
     cout = libjournal.Console
+    # the one that hands them to any number of other devices
     splitter = libjournal.Splitter
+    # the one that hands them to two
     tee = libjournal.Tee
+    # and the one that prints them on the standard error
     cerr = libjournal.ErrorConsole
 
-    # the developer facing channels
+    # the developer facing channels: diagnostics that are off until asked for
     debug = libjournal.Debug
+    # and consistency checks
     firewall = libjournal.Firewall
-    # the user facing channels
+    # the user facing channels: progress reports
     info = libjournal.Informational
+    # conditions the user should know about
     warning = libjournal.Warning
+    # mistakes the user can correct
     error = libjournal.Error
+    # and usage instructions
     help = libjournal.Help
 
     # lower level entities that users may want to subclass
@@ -188,13 +215,21 @@ else:
     # alert = libjournal.Alert
     # memo = libjournal.Memo
 
-    # pull the convenience methods; their interface is the same as the pure python implementation
+    # pull the convenience functions, whose interface is the same as in the pure python
+    # implementation: the one that registers the name of the application
     application = libjournal.application
+    # the one that suppresses all output
     quiet = libjournal.quiet
+    # the one that sends all output to a file
     logfile = libjournal.logfile
+    # and the ones that set or report the decoration level
     decor = libjournal.decor
+    # the maximum level of detail
     detail = libjournal.detail
+    # the decoration of indented lines
     margin = libjournal.margin
+    # and the note that tags the messages meant for users
+    tag = libjournal.tag
 
 
 # entries in transit, whichever implementation is active
@@ -281,6 +316,7 @@ def copyright():
     """
     Return the journal copyright note
     """
+    # print it
     return print(meta.header)
 
 
@@ -296,6 +332,7 @@ def version():
     """
     Return the journal version
     """
+    # hand off what the build recorded
     return meta.version
 
 
