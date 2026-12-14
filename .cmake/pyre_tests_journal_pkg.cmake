@@ -9,6 +9,12 @@
 # journal
 #
 pyre_test_python_testcase(tests/journal.pkg/alert_sanity.py)
+pyre_test_python_testcase(tests/journal.pkg/alert_tag_anonymous.py)
+pyre_test_python_testcase(tests/journal.pkg/alert_tag_default.py)
+pyre_test_python_testcase(tests/journal.pkg/alert_tag_empty.py)
+pyre_test_python_testcase(tests/journal.pkg/alert_tag_missing.py)
+pyre_test_python_testcase(tests/journal.pkg/alert_tag_note.py)
+pyre_test_python_testcase(tests/journal.pkg/alert_tag_severity.py)
 pyre_test_python_testcase(tests/journal.pkg/alert_long_filename.py)
 pyre_test_python_testcase(tests/journal.pkg/boot_device.py)
 pyre_test_python_testcase(tests/journal.pkg/boot_handoff.py)

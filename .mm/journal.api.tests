@@ -34,6 +34,12 @@ tests.journal.api.env_decor.cases := env_decor.libjournal env_decor.python
 env_decor.libjournal.harness := JOURNAL_LIBJOURNAL=on JOURNAL_DECOR=3
 # the pure python implementation, with the same decoration
 env_decor.python.harness := JOURNAL_LIBJOURNAL=off JOURNAL_DECOR=3
+# the note that tags the messages
+tests.journal.api.env_tag.cases := env_tag.libjournal env_tag.python
+# the bindings, with the note named in the environment
+env_tag.libjournal.harness := JOURNAL_LIBJOURNAL=on JOURNAL_TAG=severity
+# the pure python implementation, with the same note
+env_tag.python.harness := JOURNAL_LIBJOURNAL=off JOURNAL_TAG=severity
 
 # the file device drivers work in a scratch folder of their own, left behind for inspection
 tests.journal.api.device_file_append.clean := device_file_append.*.scratch

@@ -56,6 +56,7 @@ def test():
         "decor",
         "detail",
         "margin",
+        "tag",
         "bootComplete",
         # the color and symbol tables
         "ansi",
