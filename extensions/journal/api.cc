@@ -91,6 +91,17 @@ pyre::journal::py::api(py::module & m)
         // the docstring
         "get the indentation level decoration");
 
+    // get the name of the note that tags the messages meant for users
+    m.def(
+        "tag",
+        // the implementation
+        [](void) -> chronicler_t::tag_type {
+            // easy enough
+            return chronicler_t::tag();
+        },
+        // the docstring
+        "get the name of the note that tags the messages meant for users");
+
 
     // mutators
     //  set the maximum message decoration level
@@ -113,7 +124,7 @@ pyre::journal::py::api(py::module & m)
         "detail",
         // the implementation
         [](chronicler_t::detail_type level) -> void {
-            // se the maximum detail level
+            // set the maximum detail level
             chronicler_t::detail(level);
             // all done
             return;
@@ -137,6 +148,21 @@ pyre::journal::py::api(py::module & m)
         "margin"_a,
         // the docstring
         "set the indentation level decoration");
+
+    // set the name of the note that tags the messages meant for users
+    m.def(
+        "tag",
+        // the implementation
+        [](chronicler_t::tag_type name) -> void {
+            // tag with the value of the note called {name}
+            chronicler_t::tag(name);
+            // all done
+            return;
+        },
+        // the signature
+        "name"_a,
+        // the docstring
+        "tag the messages meant for users with the value of the note called {name}");
 
     // all done
     return;
