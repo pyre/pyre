@@ -9,6 +9,12 @@
 # journal
 #
 pyre_test_driver(tests/journal.lib/alert_sanity.cc)
+pyre_test_driver(tests/journal.lib/alert_tag_anonymous.cc)
+pyre_test_driver(tests/journal.lib/alert_tag_default.cc)
+pyre_test_driver(tests/journal.lib/alert_tag_empty.cc)
+pyre_test_driver(tests/journal.lib/alert_tag_missing.cc)
+pyre_test_driver(tests/journal.lib/alert_tag_note.cc)
+pyre_test_driver(tests/journal.lib/alert_tag_severity.cc)
 pyre_test_driver(tests/journal.lib/ansi_ansi.cc)
 pyre_test_driver_env(tests/journal.lib/ansi_emulates.cc TERM=foo 0)
 pyre_test_driver_env_case(tests/journal.lib/ansi_emulates.cc TERM=xterm 1)
@@ -48,6 +54,9 @@ pyre_test_driver_env_case(tests/journal.lib/chronicler_init.cc
   "JOURNAL_DETAIL=5;JOURNAL_DEBUG=test.init.one,test.init.two")
 pyre_test_driver(tests/journal.lib/chronicler_nameset.cc)
 pyre_test_driver(tests/journal.lib/chronicler_sanity.cc)
+pyre_test_driver(tests/journal.lib/chronicler_tag.cc)
+pyre_test_driver_env(tests/journal.lib/chronicler_tag_env.cc JOURNAL_TAG=severity severity)
+pyre_test_driver(tests/journal.lib/chronicler_tag_init.cc --journal.tag=severity)
 pyre_test_driver_env(tests/journal.lib/chronicler_detail.cc JOURNAL_DETAIL=3 3)
 pyre_test_driver_env_case(tests/journal.lib/chronicler_detail.cc JOURNAL_DETAIL=5 5)
 pyre_test_driver_env(tests/journal.lib/chronicler_decor.cc JOURNAL_DECOR=3 3)

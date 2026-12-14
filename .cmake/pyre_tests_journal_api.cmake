@@ -9,6 +9,7 @@
 # journal
 #
 pyre_test_python_testcase_journal(tests/journal.api/api_published.py)
+pyre_test_python_testcase_journal(tests/journal.api/api_tag.py)
 pyre_test_python_testcase_journal(tests/journal.api/cerr.py)
 pyre_test_python_testcase_journal(tests/journal.api/channel_dent_chain.py)
 pyre_test_python_testcase_journal(tests/journal.api/channel_location.py)
@@ -20,6 +21,7 @@ pyre_test_python_testcase_journal(tests/journal.api/chronicler.py)
 pyre_test_python_testcase_journal(tests/journal.api/chronicler_device.py)
 pyre_test_python_testcase_journal(tests/journal.api/chronicler_meta.py)
 pyre_test_python_testcase_journal(tests/journal.api/chronicler_detail.py)
+pyre_test_python_testcase_journal(tests/journal.api/chronicler_tag.py)
 pyre_test_python_testcase_journal(tests/journal.api/control_sanity.py)
 pyre_test_python_testcase_journal(tests/journal.api/courier_mirror.py)
 pyre_test_python_testcase_journal(tests/journal.api/courier_sanity.py)
@@ -55,6 +57,7 @@ pyre_test_python_testcase_journal_env(tests/journal.api/env_debug.py
   "JOURNAL_DEBUG=tests.journal.env.one,tests.journal.env.two")
 pyre_test_python_testcase_journal_env(tests/journal.api/env_decor.py "JOURNAL_DECOR=3")
 pyre_test_python_testcase_journal_env(tests/journal.api/env_detail.py "JOURNAL_DETAIL=5")
+pyre_test_python_testcase_journal_env(tests/journal.api/env_tag.py "JOURNAL_TAG=severity")
 pyre_test_python_testcase_journal(tests/journal.api/error_cascade.py)
 pyre_test_python_testcase_journal(tests/journal.api/error_defaults.py)
 pyre_test_python_testcase_journal(tests/journal.api/error_empty.py)

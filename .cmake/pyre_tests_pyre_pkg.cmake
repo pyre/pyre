@@ -1972,6 +1972,8 @@ pyre_test_python_testcase(tests/pyre.pkg/http/server_shutdown.py)
 #
 pyre_test_python_testcase(tests/pyre.pkg/journal/sanity.py)
 pyre_test_python_testcase(tests/pyre.pkg/journal/app.py)
+pyre_test_python_testcase(tests/pyre.pkg/journal/tagged.py)
+pyre_test_python_testcase(tests/pyre.pkg/journal/untagged.py)
 
 
 # end of file

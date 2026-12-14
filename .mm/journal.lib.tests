@@ -55,6 +55,17 @@ chronicler_detail.3.harness := JOURNAL_DETAIL=3
 chronicler_detail.5.argv := 5
 chronicler_detail.5.harness := JOURNAL_DETAIL=5
 
+# the {chronicler_tag_env} driver finds the name of its note in the environment
+tests.journal.lib.chronicler_tag_env.cases := chronicler_tag_env.severity
+# tag with the severity
+chronicler_tag_env.severity.argv := severity
+chronicler_tag_env.severity.harness := JOURNAL_TAG=severity
+
+# the {chronicler_tag_init} driver finds the name of its note on the command line
+tests.journal.lib.chronicler_tag_init.cases := chronicler_tag_init.cmdline
+# tag with the severity
+chronicler_tag_init.cmdline.argv := --journal.tag=severity
+
 # the {chronicler_init} test case needs command line arguments
 tests.journal.lib.chronicler_init.cases := chronicler_init.cmdline chronicler_init.envvar
 # set detail and channels through the command line
